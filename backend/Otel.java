@@ -43,7 +43,7 @@ public class Otel extends TemelKayit {
     // - ATA SINIFIN SOYUT METODU OVERRİDE EDİLDİ.
     @Override
     public String dosyaSatiriCevir() {
-        return getId() + "," + ad + "," + sehir + "," + fiyat;
+        return getId() + ";" + ad + ";" + sehir + ";" + fiyat;
     }
 
     @Override
