@@ -35,7 +35,7 @@ public class DetayController {
     public void otelYukle(Otel otel) {
         this.seciliOtelId = otel.getId();
         lblDetayOtelAdi.setText(otel.getAd());
-        lblDetayAciklama.setText(otel.getAciklama());
+        lblDetayAciklama.setText("Şehir: " + otel.getSehir());
         lblDetayFiyat.setText(otel.getFiyat() + " ₺ / Gece");
     }
 
