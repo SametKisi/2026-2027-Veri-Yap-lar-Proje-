@@ -1,10 +1,10 @@
 package backend;
 
 class StackNode {
-    Object islemData;
+    Islem islemData;
     StackNode next;
 
-    public StackNode(Object islemData) {
+    public StackNode(Islem islemData) {
         this.islemData = islemData;
         this.next = null;
 
@@ -20,7 +20,10 @@ public class IslemYigini {
         this.elemanSayisi = 0;
     }
 
-    public void islemKaydet(Object islem) {
+    public void islemKaydet(Islem islem) {
+        if (islem == null) {
+            return;
+        }
         StackNode yeniDugum = new StackNode(islem);
         yeniDugum.next = top;
         top = yeniDugum;
@@ -28,13 +31,12 @@ public class IslemYigini {
 
     }
 
-    public Object geriAl() {
+    public Islem geriAl() {
         if (top == null) {
-            System.out.println("geri alınacak işlem yok");
             return null;
         }
 
-        Object cikarilan = top.islemData;
+        Islem cikarilan = top.islemData;
         top = top.next;
         elemanSayisi--;
         return cikarilan;
@@ -44,4 +46,14 @@ public class IslemYigini {
         return top == null;
     }
 
+    public Islem sonIslemiGor() {
+        if (top == null) {
+            return null;
+        }
+        return top.islemData;
+    }
+
+    public int getElemanSayisi() {
+        return elemanSayisi;
+    }
 }
