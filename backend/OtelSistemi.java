@@ -49,4 +49,28 @@ public class OtelSistemi {
     public void otelleriListele() {
         liste.listele();
     }
+
+    public Otel[] otelleriGetir() {
+        // - OTELLERİ SAYMA
+        int sayac = 0;
+        OtelNode temp = liste.getHead();
+        while (temp != null) {
+            sayac++;
+            temp = temp.next;
+        }
+
+        // - DİZİ BOYUTU.
+        Otel[] sonuc = new Otel[sayac];
+
+        // - OTELLERİ DİZİYE EKLE.
+        temp = liste.getHead();
+        int i = 0;
+        while (temp != null) {
+            sonuc[i] = temp.veri;
+            i++;
+            temp = temp.next;
+        }
+
+        return sonuc;
+    }
 }
