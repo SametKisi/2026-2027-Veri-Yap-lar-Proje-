@@ -11,7 +11,7 @@ public class RezervasyonKuyrugu {
         this.tail = null;
     }
 
-    public void ekle(String rezervasyon) {
+    public void ekle(Rezervasyon rezervasyon) {
         //yeni bir node eklendi
         RezervasyonNode yeni = new RezervasyonNode(rezervasyon);
         //eğer liste boşsa yeni node'yi en başa ekliyor
@@ -32,12 +32,12 @@ public class RezervasyonKuyrugu {
         return head == null;
     }
 
-    public String kaldir() {
+    public Rezervasyon kaldir() {
         if (bosMu()) {
             System.out.println("kuyruk boş çıkarılacak rezervasyon yok.");
             return null;
         }
-        String veri = head.data;
+        Rezervasyon veri = head.data;
         head = head.next;
         if(head == null){
             tail = null;
@@ -45,15 +45,10 @@ public class RezervasyonKuyrugu {
         return veri;
     }
 
-    public String siradakiKisi() {
+    public Rezervasyon siradakiKisi() {
         if (bosMu()) {
             return null;
         }
         return head.data;
-    }
-    public java.util.List<String> hepsi() {
-        java.util.List<String> liste = new java.util.ArrayList<>();
-        for (RezervasyonNode n = head; n != null; n = n.next) liste.add(n.data);
-        return liste;
     }
 }

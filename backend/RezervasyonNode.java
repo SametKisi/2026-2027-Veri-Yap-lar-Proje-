@@ -2,10 +2,10 @@ package backend;
 
 public class RezervasyonNode {
 
-    String data;
-    RezervasyonNode next;
+    public Rezervasyon data;
+    public RezervasyonNode next;
 
-    public RezervasyonNode(String data){
+    public RezervasyonNode(Rezervasyon data){
         this.data = data;
         this.next = null;
     }
