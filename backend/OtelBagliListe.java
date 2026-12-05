@@ -62,7 +62,7 @@ public class OtelBagliListe {
 
 
 
-    public void sil(int silinecekId) {
+    public Otel sil(int silinecekId) {
 
         OtelNode temp = head;
 
@@ -72,8 +72,10 @@ public class OtelBagliListe {
 
         if (temp == null) {
             System.out.println("Silenecek ID bulunamadi!");
-            return;
+            return null;
         }
+
+        Otel silinen = temp.veri;
 
         // - LİSTEDE 1 ELEMAN VARSA.
         if (temp == head && temp == tail) {
@@ -101,7 +103,8 @@ public class OtelBagliListe {
 
         elemanSayisi--;
 
-        System.out.println(silinecekId + "ID'li otel silindi.");
+        System.out.println(silinecekId + " ID'li otel silindi.");
+        return silinen;
     }
 
 
