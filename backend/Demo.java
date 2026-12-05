@@ -6,8 +6,8 @@ public class Demo {
         // - SAMET KİŞİ EKLEDİ.
         RezervasyonKuyrugu rezervasyonKuyrugu = new RezervasyonKuyrugu();
 
-        rezervasyonKuyrugu.ekle("Adar");
-        rezervasyonKuyrugu.ekle("Mahmut");
+        rezervasyonKuyrugu.ekle(new Rezervasyon("Adar", "05000000001", "2", "101", "10.12.2026", "Beklemede"));
+        rezervasyonKuyrugu.ekle(new Rezervasyon("Mahmut", "05000000002", "1", "102", "11.12.2026", "Beklemede"));
 
         System.out.println("siradaki kişi : " + rezervasyonKuyrugu.siradakiKisi());
         System.out.println("Kaldirilan kisi : " + rezervasyonKuyrugu.kaldir());
