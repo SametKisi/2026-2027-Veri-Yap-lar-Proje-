@@ -21,5 +21,4 @@ public class Rezervasyon {
     public String toString() {
         return musteriAdi + " - "  + " - " + girisTarihi + " - " + durum;
     }
-
 }
