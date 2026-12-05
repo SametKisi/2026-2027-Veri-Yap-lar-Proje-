@@ -62,7 +62,7 @@ public class OtelBagliListe {
 
 
 
-    public void sil(int silinecekId) {
+    public Otel sil(int silinecekId) {
 
         OtelNode temp = head;
 
@@ -72,8 +72,10 @@ public class OtelBagliListe {
 
         if (temp == null) {
             System.out.println("Silenecek ID bulunamadi!");
-            return;
+            return null;
         }
+
+        Otel silinen = temp.veri;
 
         // - LİSTEDE 1 ELEMAN VARSA.
         if (temp == head && temp == tail) {
@@ -101,7 +103,8 @@ public class OtelBagliListe {
 
         elemanSayisi--;
 
-        System.out.println(silinecekId + "ID'li otel silindi.");
+        System.out.println(silinecekId + " ID'li otel silindi.");
+        return silinen;
     }
 
 
@@ -123,6 +126,35 @@ public class OtelBagliListe {
         temp.veri.setAd(yeniAd);
         temp.veri.setSehir(yeniSehir);
         System.out.println(guncellenecekId + " ID'li otel bilgileri güncellendi.");
+    }
+
+
+    
+    public void sehireGoreListele(String sehir) {
+
+        if (head == null) {
+            System.out.println("Otel listesi şu an boş.");
+            return;
+        }
+
+        // - LİSTEYİ BAŞTAN SONA GEZMEK İÇİN GEÇİCİ İŞARETÇİ VE EŞLEŞME KONTROLÜ.
+        OtelNode temp = head;
+        boolean bulundu = false;
+
+        System.out.println("----- " + sehir.toUpperCase() + " ŞEHRİNDEKİ OTELLER -----");
+
+        while (temp != null) {
+            // - BÜYÜK/KÜÇÜK HARF DUYARLILIĞI OLMADAN ŞEHİR KARŞILAŞTIRMASI.
+            if (temp.veri.getSehir().equalsIgnoreCase(sehir)) {
+                System.out.println(temp.veri);
+                bulundu = true;
+            }
+            temp = temp.next;
+        }
+
+        if (!bulundu) {
+            System.out.println(sehir + " şehrinde kayıtlı otel bulunamadı.");
+        }
     }
 
 

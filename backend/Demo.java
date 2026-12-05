@@ -1,16 +1,15 @@
 package backend;
-import com.sun.net.httpserver.HttpServer;
 
-public class main {
-    public static void main(String[] args) throws Exception {
-
+public class Demo {
+    public static void main(String[] args) {
+        
         // - SAMET KİŞİ EKLEDİ.
         RezervasyonKuyrugu rezervasyonKuyrugu = new RezervasyonKuyrugu();
 
         rezervasyonKuyrugu.ekle("Adar");
         rezervasyonKuyrugu.ekle("Mahmut");
 
-        System.out.println("sıradaki kişi : " + rezervasyonKuyrugu.siradakiKisi());
+        System.out.println("siradaki kişi : " + rezervasyonKuyrugu.siradakiKisi());
         System.out.println("Kaldirilan kisi : " + rezervasyonKuyrugu.kaldir());
         System.out.println("yeni siradaki kisi :" + rezervasyonKuyrugu.siradakiKisi());
 
@@ -71,50 +70,5 @@ public class main {
         IslemYigini yigin = new IslemYigini();
         System.out.println("Yiğin Testi Çalişiyor");
         System.out.println("\n");
-
-
-
-        // - SAMET DELİCE EKLEDİ.
-        DosyaYoneticisi dosyaYoneticisi = new DosyaYoneticisi();
-        dosyaYoneticisi.otelleriKaydet(yeniListe);
-
-        OtelBagliListe dosyadanGelenListe = new OtelBagliListe();
-        dosyaYoneticisi.otelleriOku(dosyadanGelenListe);
-
-        dosyadanGelenListe.listele();
-        
-
-        //Backend frontend entegrasyonu
-        RezervasyonKuyrugu apiKuyruk = new RezervasyonKuyrugu();
-        apiBaslat(apiKuyruk);
-
-        
-    }
-    
-    static void apiBaslat(RezervasyonKuyrugu kuyruk) throws Exception {
-        HttpServer server = HttpServer.create(new java.net.InetSocketAddress(8080), 0);
-
-        server.createContext("/api/rezervasyon", ex -> {
-            String metod = ex.getRequestMethod();
-
-            if (metod.equals("POST")) {
-                String body = new String(ex.getRequestBody().readAllBytes());
-                kuyruk.ekle(body.split("\"")[3]);
-            } else if (metod.equals("DELETE")) {
-                kuyruk.kaldir();
-            }
-
-            cevapGonder(ex, kuyruk.hepsi());
-        });
-
-        server.start();
-    }
-    static void cevapGonder(com.sun.net.httpserver.HttpExchange ex, java.util.List<String> liste) throws java.io.IOException {
-        String json = "[" + String.join(",", liste.stream().map(x -> "\"" + x + "\"").toList()) + "]";
-        byte[] b = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
-        ex.sendResponseHeaders(200, b.length);
-        ex.getResponseBody().write(b);
-        ex.close();
     }
 }
