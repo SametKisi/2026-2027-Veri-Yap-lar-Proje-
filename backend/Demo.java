@@ -51,9 +51,11 @@ public class Demo {
         FiyatBST bst = new FiyatBST();
 
         // 1. olarak string parcalama methodumuzu test edecegiz
-        Otel o1 = bst.metinOtelOlustur("101,Trump,Istanbul,15000");
-        Otel o2 = bst.metinOtelOlustur("103,GrandDerya,Igdir,2500");
-        Otel o3 = bst.metinOtelOlustur("104,Eftalya Aqua,Antalya ,10000");
+       //Esra Kesip tarafindan guncellendi 06-12-26
+        //Otel sinifindaki ortak parsing metodu kulanıldi
+        Otel o1=Otel.metinOtelOlustur("101;Mövenpick Malatya;Malatya;5000");
+        Otel o2=Otel.metinOtelOlustur("103;Pine Beach Belek;Antalya;7500");
+        Otel o3=Otel.metinOtelOlustur("104;Hotel El Ruha;Şanlıurfa;1500");
 
         // 2. Agaca ekliyoruz
         bst.ekle(o1);
@@ -61,9 +63,11 @@ public class Demo {
         bst.ekle(o3);
 
         // 3. Fiyatına gore siraliyoruz
-        bst.fiyataGoreSirala();
-        System.out.println("\n");
-
+       //Esra Kesipp tarafından guncellendi 06-12-26
+        // BST artik yazdirmak yerine liste donduruyor
+        for (Otel otel: bst.fiyataGoreSirala()){
+            System.out.println(otel);
+        }
 
 
         // - YAĞMUR YEŞİLKAYA EKLEDİ.

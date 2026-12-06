@@ -40,6 +40,30 @@ public class Otel extends TemelKayit {
         this.fiyat = fiyat;
     }
 
+    //Esra Kesip tarafindan eklendi 06-12-26
+    //Dosyadaki metin satirindan Otel nesnesi olusturur
+    public static Otel metinOtelOlustur(String satir){
+
+        String[] parcalar= satir.split(";",-1);
+
+        if (parcalar.length !=4){
+            throw new IllegalArgumentException("Gecersiz otel kaydi");
+        }
+
+        int id= Integer.parseInt(parcalar[0].trim());
+        String ad= parcalar[1].trim();
+        String sehir=parcalar[2].trim();
+        double fiyat= Double.parseDouble(parcalar[3].trim());
+
+        if (id<= 0 || ad.isEmpty() || sehir.isEmpty() || !Double.isFinite(fiyat) || fiyat<=0){
+            throw new IllegalArgumentException("Gecersiz otel bilgileri");
+        }
+
+        return new Otel(id, ad,sehir, fiyat);
+
+    }
+
+
     // - ATA SINIFIN SOYUT METODU OVERRİDE EDİLDİ.
     @Override
     public String dosyaSatiriCevir() {
