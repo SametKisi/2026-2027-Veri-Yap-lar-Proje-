@@ -55,26 +55,16 @@ public class DosyaYoneticisi {
                     continue;
                 }
 
-                String[] parcalar = satir.split(";");
-
-                if (parcalar.length < 4) {
-                    continue;
-                }
-
+               //Esra Kesip tarafından güncellendi 06-12-26
+                //Parsing islemi Otel sinifina tasindi
                 try {
-                    int id = Integer.parseInt(parcalar[0].trim());
+                    Otel okunanOtel=Otel.metinOtelOlustur(satir);
 
-                    String ad = parcalar[1].trim();
-                    String sehir = parcalar[2].trim();
-                    double fiyat = Double.parseDouble(parcalar[3].trim());
-
-                    // - ELDE EDİLEN VERİLERLE OTEL NESNESİ OLUŞTURUP BAĞLI LİSTEYE EKLEME.
-                    Otel okunanOtel = new Otel(id, ad, sehir, fiyat);
+                    //-Elde Edilen Verilerle Otel Nesnesi Olusturup Bagli Listeye Ekleme
                     liste.ekle(okunanOtel);
-                    
                 }
-                catch (NumberFormatException e) {
-                    System.out.println("Bozuk satir atlandi: " + satir);
+                catch (IllegalArgumentException e){
+                    System.out.println("Bozuk satir atlandi: "+ satir);
                 }
             }
 
