@@ -1,6 +1,7 @@
-package backend;
+package backend.model;
 
 public class Kullanici {
+
     private String kullaniciAdi;
     private String sifre;
     private String rol;
@@ -23,8 +24,17 @@ public class Kullanici {
         return rol;
     }
 
-    // dosyaya yazarken kullanılacak satır: ad;sifre;rol
+    public boolean adminMi() {
+        return "admin".equalsIgnoreCase(rol);
+    }
+
+    // Dosyaya yazarken kullanılacak satır: ad;sifre;rol
     public String dosyaSatiriCevir() {
         return kullaniciAdi + ";" + sifre + ";" + rol;
+    }
+
+    @Override
+    public String toString() {
+        return kullaniciAdi + " (" + rol + ")";
     }
 }

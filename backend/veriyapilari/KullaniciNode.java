@@ -1,8 +1,11 @@
-package backend;
+package backend.veriyapilari;
+
+import backend.model.Kullanici;
 
 public class KullaniciNode {
-    Kullanici veri;
-    KullaniciNode next;
+
+    public Kullanici veri;
+    public KullaniciNode next;
 
     public KullaniciNode(Kullanici veri) {
         this.veri = veri;

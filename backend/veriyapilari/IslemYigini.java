@@ -1,17 +1,19 @@
-package backend;
+package backend.veriyapilari;
 
-class StackNode {
-    Islem islemData;
-    StackNode next;
-
-    public StackNode(Islem islemData) {
-        this.islemData = islemData;
-        this.next = null;
-
-    }
-}
+import backend.model.Islem;
 
 public class IslemYigini {
+
+    private static class StackNode {
+        Islem islemData;
+        StackNode next;
+
+        StackNode(Islem islemData) {
+            this.islemData = islemData;
+            this.next = null;
+        }
+    }
+
     private StackNode top;
     private int elemanSayisi;
 
@@ -28,14 +30,12 @@ public class IslemYigini {
         yeniDugum.next = top;
         top = yeniDugum;
         elemanSayisi++;
-
     }
 
     public Islem geriAl() {
         if (top == null) {
             return null;
         }
-
         Islem cikarilan = top.islemData;
         top = top.next;
         elemanSayisi--;
@@ -53,7 +53,24 @@ public class IslemYigini {
         return top.islemData;
     }
 
+    public Islem[] tumIslemleriGetir() {
+        Islem[] sonuc = new Islem[elemanSayisi];
+        StackNode temp = top;
+        int i = 0;
+
+        while (temp != null) {
+            sonuc[i++] = temp.islemData;
+            temp = temp.next;
+        }
+        return sonuc;
+    }
+
     public int getElemanSayisi() {
         return elemanSayisi;
+    }
+
+    public void temizle() {
+        top = null;
+        elemanSayisi = 0;
     }
 }

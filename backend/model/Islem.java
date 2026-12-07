@@ -1,12 +1,12 @@
-package backend;
+package backend.model;
 
 public class Islem {
+
     public enum Tur {
         OTEL_EKLE,
         OTEL_SIL,
         OTEL_GUNCELLE,
         REZERVASYON_TALEP_EKLE
-
     }
 
     private final Tur tur;
@@ -19,7 +19,6 @@ public class Islem {
 
     public Tur getTur() {
         return tur;
-
     }
 
     public Object getVeri() {
@@ -28,6 +27,6 @@ public class Islem {
 
     @Override
     public String toString() {
-        return tur + "->" + veri;
+        return tur + " -> " + veri;
     }
 }
