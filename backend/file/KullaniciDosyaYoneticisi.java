@@ -1,4 +1,4 @@
-package backend;
+package backend.file;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -8,13 +8,20 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
+import backend.model.Kullanici;
+import backend.veriyapilari.KullaniciListesi;
+import backend.veriyapilari.KullaniciNode;
+
 public class KullaniciDosyaYoneticisi {
 
-    // - DOSYA TANIMI.
     private static final String DOSYA_ADI = "kullanicilar.txt";
 
     // - BAĞLI LİSTEYİ DOSYAYA YAZMA.
-    public void kullanicilariKaydet(KullaniciListesi liste) {
+    public boolean kullanicilariKaydet(KullaniciListesi liste) {
+        if (liste == null) {
+            return false;
+        }
+
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(DOSYA_ADI, StandardCharsets.UTF_8))) {
             KullaniciNode temp = liste.getHead();
 
@@ -23,15 +30,18 @@ public class KullaniciDosyaYoneticisi {
                 writer.newLine();
                 temp = temp.next;
             }
-        }
-
-        catch (IOException e) {
+            return true;
+        } catch (IOException e) {
             System.out.println("Kullanici dosyasi yazma hatasi: " + e.getMessage());
+            return false;
         }
     }
 
-    // - DOSYAYI OKUYUP LİSTEYE GERİ YAZMA.
+    // - DOSYAYI OKUYUP BAĞLI LİSTEYE YÜKLEME.
     public void kullanicilariOku(KullaniciListesi liste) {
+        if (liste == null) {
+            return;
+        }
 
         File dosya = new File(DOSYA_ADI);
         if (!dosya.exists()) {
@@ -42,14 +52,13 @@ public class KullaniciDosyaYoneticisi {
             String satir;
 
             while ((satir = reader.readLine()) != null) {
-
                 if (satir.trim().isEmpty()) {
                     continue;
                 }
 
-                String[] parcalar = satir.split(";");
-
-                if (parcalar.length < 3) {
+                String[] parcalar = satir.split(";", -1);
+                if (parcalar.length != 3) {
+                    System.out.println("Bozuk kullanici satiri atlandi: " + satir);
                     continue;
                 }
 
@@ -57,11 +66,13 @@ public class KullaniciDosyaYoneticisi {
                 String sifre = parcalar[1].trim();
                 String rol = parcalar[2].trim();
 
+                if (kullaniciAdi.isEmpty() || sifre.isEmpty() || rol.isEmpty()) {
+                    continue;
+                }
+
                 liste.ekle(new Kullanici(kullaniciAdi, sifre, rol));
             }
-        }
-
-        catch (IOException e) {
+        } catch (IOException e) {
             System.out.println("Kullanici dosyasi okuma hatasi: " + e.getMessage());
         }
     }

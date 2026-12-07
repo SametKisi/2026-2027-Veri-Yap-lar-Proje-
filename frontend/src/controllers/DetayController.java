@@ -1,6 +1,6 @@
 package frontend.src.controllers;
 
-import backend.Otel;
+import backend.model.Otel;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;

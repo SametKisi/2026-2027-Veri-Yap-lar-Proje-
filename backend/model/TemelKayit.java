@@ -1,4 +1,4 @@
-package backend;
+package backend.model;
 
 // - ATA SINIF.
 public abstract class TemelKayit {
@@ -13,6 +13,6 @@ public abstract class TemelKayit {
         return id;
     }
 
-    // - DAHA SONRA ALT SINIFLARDA DOLACAKTIR.
+    // - ALT SINIFLARDA DOSYA FORMATINA GÖRE DOLDURULUR.
     public abstract String dosyaSatiriCevir();
 }
