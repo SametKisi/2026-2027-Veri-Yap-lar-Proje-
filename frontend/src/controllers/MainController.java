@@ -1,6 +1,5 @@
 package frontend.src.controllers;
 
-import backend.Otel;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -61,14 +60,10 @@ public class MainController {
         }
     }
 
-    public void detayAc(Otel secilenOtel) {
+    public void loginPage() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("OtelDetay.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/LoginPage.fxml"));
             Parent detayRoot = loader.load();
-
-            DetayController controller = loader.getController();
-            controller.otelYukle(secilenOtel);
-            controller.setAnaEkran(anaBorderPane, anaListeGorunumu);
 
             anaBorderPane.setCenter(detayRoot);
         } catch (Exception e) {

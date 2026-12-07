@@ -1,0 +1,57 @@
+.login-arkaplan {
+    -fx-background-color: #141414;
+}
+
+.login-kart {
+    -fx-background-color: rgba(24, 25, 29, 0.85);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 25, 0, 0, 10);
+}
+
+.login-baslik {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.login-alt-baslik {
+    -fx-text-fill: #9ca3af;
+    -fx-font-size: 13px;
+}
+
+.login-input {
+    -fx-background-color: #1f2026;
+    -fx-text-fill: #ffffff;
+    -fx-prompt-text-fill: #6b7280;
+    -fx-background-radius: 8;
+    -fx-border-color: #374151;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+    -fx-font-size: 14px;
+}
+
+.login-input:focused {
+    -fx-border-color: #4f46e5;
+}
+
+.login-buton {
+    -fx-background-color: #4f46e5;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+}
+
+.login-buton:hover {
+    -fx-background-color: #4338ca;
+}
+
+.hata-mesaji {
+    -fx-text-fill: #ef4444;
+    -fx-font-size: 12px;
+}

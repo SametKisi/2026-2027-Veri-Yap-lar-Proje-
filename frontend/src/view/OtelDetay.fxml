@@ -9,9 +9,9 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane fitToWidth="true" style="-fx-background-color: #ffffff;" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.DetayController">
+<ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="700.0" prefWidth="1280.0" style="-fx-background-color: #16181f;" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.DetayController">
    <content>
-      <VBox spacing="20.0" style="-fx-background-color: #ffffff;">
+      <VBox alignment="CENTER" spacing="20.0" style="-fx-background-color: #16181f;">
          <padding>
             <Insets bottom="30.0" left="30.0" right="30.0" top="25.0" />
          </padding>
@@ -21,24 +21,44 @@
                   <Button mnemonicParsing="false" onAction="#kapat" styleClass="rezervasyon-btn" text="← Geri Dön" />
                </children>
             </HBox>
-            <Pane prefHeight="280.0" prefWidth="780.0" styleClass="oda-img-kutu" />
-            <VBox spacing="12.0">
+            <VBox alignment="CENTER">
                <children>
-                  <Label fx:id="lblDetayOtelAdi" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1e293b;" text="ATAŞEHİR OTEL" />
-                  <Label fx:id="lblDetayAciklama" style="-fx-font-size: 15px; -fx-text-fill: #475569;" text="İstanbul Ataşehir merkezde, metroya 5 dakika yürüme mesafesinde, kahvaltı dahil konaklama imkanı." wrapText="true" />
-                  <HBox alignment="CENTER_LEFT" spacing="20.0">
-                     <VBox.margin>
-                        <Insets top="15.0" />
-                     </VBox.margin>
+                  <VBox spacing="12.0">
                      <children>
-                        <Label fx:id="lblDetayFiyat" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #273c75;" text="2.450 ₺ / Gece" />
-                        <Region prefHeight="31.0" prefWidth="507.0" />
-                        <Button contentDisplay="RIGHT" mnemonicParsing="false" styleClass="rezervasyon-btn" text="Hemen Rezervasyon Yap">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin></Button>
+                        <HBox alignment="CENTER">
+                           <children>
+                              <Pane prefHeight="361.0" prefWidth="1265.0" styleClass="oda-img-kutu" />
+                           </children>
+                        </HBox>
+                        <VBox prefWidth="0.0" spacing="15.0" styleClass="filtre-bar" VBox.vgrow="ALWAYS">
+                           <children>
+                              <Label fx:id="lblDetayOtelAdi" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;" text="ATAŞEHİR OTEL">
+                                 <padding>
+                                    <Insets top="10.0" />
+                                 </padding>
+                              </Label>
+                              <Label fx:id="lblDetayAciklama" style="-fx-font-size: 15px; -fx-text-fill: #f8fafc;" text="İstanbul Ataşehir merkezde, metroya 5 dakika yürüme mesafesinde, kahvaltı dahil konaklama imkanı.İstanbul Ataşehir merkezde, metroya 5 dakika yürüme mesafesinde, kahvaltı dahil konaklama imkanı." wrapText="true" />
+                              <HBox alignment="CENTER">
+                                 <VBox.margin>
+                                    <Insets />
+                                 </VBox.margin>
+                                 <children>
+                                    <Label fx:id="lblDetayFiyat" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0ea5e9;" text="2.450 ₺ / Gece" />
+                                    <Region prefHeight="0.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+                                    <Button contentDisplay="RIGHT" mnemonicParsing="false" styleClass="rezervasyon-btn" text="Hemen Rezervasyon Yap">
+                                       <HBox.margin>
+                                          <Insets />
+                                       </HBox.margin>
+                                    </Button>
+                                 </children>
+                              </HBox>
+                           </children>
+                           <VBox.margin>
+                              <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                           </VBox.margin>
+                        </VBox>
                      </children>
-                  </HBox>
+                  </VBox>
                </children>
             </VBox>
          </children>
