@@ -9,194 +9,138 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.effect.ColorAdjust?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="anaBorderPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="700.0" prefWidth="1280.0" styleClass="ana-zemin" stylesheets="@../style/style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.MainController">
-   <top>
-      <VBox styleClass="top-alan" BorderPane.alignment="CENTER">
-         <children>
-            <HBox alignment="CENTER_LEFT" prefHeight="85.0" prefWidth="200.0" spacing="15.0" styleClass="header">
+<StackPane prefHeight="700.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.MainController">
+   <children>
+      <BorderPane fx:id="anaBorderPane" prefHeight="700.0" prefWidth="1280.0" style="-fx-background-color: #16181f;">
+         <top>
+            <VBox style="-fx-background-color: #0b121c; -fx-border-color: #1e2433; -fx-border-width: 0 0 1 0;" BorderPane.alignment="CENTER">
                <children>
-                  <Label cache="true" cacheHint="SPEED" layoutX="35.0" layoutY="41.0" text="🏫" textFill="WHITE">
-                     <font>
-                        <Font name="Apple Symbols" size="38.0" />
-                     </font>
-                     <cursor>
-                        <Cursor fx:constant="HAND" />
-                     </cursor>
-                     <effect>
-                        <ColorAdjust saturation="-1.0" />
-                     </effect>
-                  </Label>
-                  <Label text="Otel Rezervasyon Sistemi" textFill="WHITE">
-                     <font>
-                        <Font name="Arial Bold" size="20.0" />
-                     </font>
-                     <cursor>
-                        <Cursor fx:constant="HAND" />
-                     </cursor>
-                  </Label>
-               </children>
-               <padding>
-                  <Insets bottom="15.0" left="25.0" right="25.0" top="15.0" />
-               </padding>
-            </HBox>
-            <HBox alignment="CENTER" styleClass="filtre-dis-kapsayici">
-               <padding>
-                  <Insets bottom="16.0" left="20.0" right="20.0" top="6.0" />
-               </padding>
-               <children>
-                  <HBox alignment="CENTER_LEFT" maxWidth="950.0" styleClass="filtre-bar" HBox.hgrow="ALWAYS">
+                  <HBox alignment="CENTER_LEFT" prefHeight="85.0" prefWidth="200.0" spacing="15.0" style="-fx-background-color: transparent;">
                      <children>
-                        <VBox alignment="CENTER_LEFT" spacing="2.0" styleClass="filtre-bolum" HBox.hgrow="ALWAYS">
+                        <Label cache="true" cacheHint="SPEED" layoutX="35.0" layoutY="41.0" text="🏫" textFill="WHITE">
+                           <font>
+                              <Font name="Apple Symbols" size="38.0" />
+                           </font>
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                           <effect>
+                              <ColorAdjust saturation="-1.0" />
+                           </effect>
+                        </Label>
+                        <Label text="Otel Rezervasyon Sistemi" textFill="WHITE">
+                           <font>
+                              <Font name="Arial Bold" size="20.0" />
+                           </font>
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Label>
+                        <Region prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnOtelEkle" mnemonicParsing="false" prefWidth="130.0" style="-fx-background-color: #0ea5e9; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="Otel ekle" visible="false">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <ImageView fx:id="btnProfil" fitHeight="34.0" fitWidth="34.0" onMouseClicked="#dropdownAcKapat" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../assets/user.png" />
+                           </image>
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                           <effect>
+                              <ColorAdjust brightness="1.0" saturation="-1.0" />
+                           </effect>
+                        </ImageView>
+                     </children>
+                     <padding>
+                        <Insets bottom="15.0" left="25.0" right="25.0" top="15.0" />
+                     </padding>
+                  </HBox>
+                  <HBox alignment="CENTER" style="-fx-background-color: #1e232e;">
+                     <padding>
+                        <Insets bottom="16.0" left="20.0" right="20.0" top="6.0" />
+                     </padding>
+                     <children>
+                        <HBox alignment="CENTER_LEFT" maxWidth="950.0" style="-fx-background-color: #1e232e; -fx-background-radius: 12px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 12px; -fx-padding: 8px 10px 8px 18px; -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);" HBox.hgrow="ALWAYS">
                            <children>
-                              <Label styleClass="filtre-etiket" text="Konum veya Otel" />
-                              <TextField fx:id="txtSehir" promptText="Nereye gidiyorsunuz?" styleClass="filtre-input" />
+                              <VBox alignment="CENTER_LEFT" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0;" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Konum veya Otel" />
+                                    <TextField fx:id="txtSehir" promptText="Nereye gidiyorsunuz?" style="-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 2px 0 0 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b;" />
+                                 </children>
+                                 <opaqueInsets>
+                                    <Insets />
+                                 </opaqueInsets>
+                                 <padding>
+                                    <Insets bottom="2.0" left="4.0" right="14.0" top="2.0" />
+                                 </padding>
+                              </VBox>
+                              <VBox alignment="CENTER_LEFT" prefWidth="210.0" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0; -fx-padding: 2px 14px 2px 4px;">
+                                 <children>
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Giriş Tarihi" />
+                                    <DatePicker fx:id="txtFiltreTarih" prefWidth="190.0" promptText="Tarih seçin" style="-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 0; -fx-font-size: 13px; -fx-font-weight: bold;" />
+                                 </children>
+                                 <HBox.margin>
+                                    <Insets left="10.0" />
+                                 </HBox.margin>
+                              </VBox>
+                              <VBox alignment="CENTER_LEFT" prefWidth="190.0" spacing="2.0" style="-fx-padding: 2px 14px 2px 14px;">
+                                 <children>
+                                    <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;" text="Misafir Sayısı" />
+                                    <ComboBox fx:id="cmbFiltreKisi" prefWidth="170.0" promptText="Kişi seçin" style="-fx-border-width: 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-color: transparant;" />
+                                 </children>
+                              </VBox>
+                              <Button fx:id="btnFiltrele" mnemonicParsing="false" onAction="#filtreleTiklandi" prefHeight="46.0" prefWidth="115.0" style="-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Filtrele">
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
                            </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefWidth="210.0" spacing="2.0" styleClass="filtre-bolum">
-                           <children>
-                              <Label styleClass="filtre-etiket" text="Giriş Tarihi" />
-                              <DatePicker fx:id="txtFiltreTarih" prefWidth="190.0" promptText="Tarih seçin" styleClass="filtre-datepicker" />
-                           </children>
-                        </VBox>
-                        <VBox alignment="CENTER_LEFT" prefWidth="190.0" spacing="2.0" styleClass="filtre-bolum-son">
-                           <children>
-                              <Label styleClass="filtre-etiket" text="Misafir Sayısı" />
-                              <ComboBox fx:id="cmbFiltreKisi" prefWidth="170.0" promptText="Kişi seçin" styleClass="filtre-combo" />
-                           </children>
-                        </VBox>
-                        <Button mnemonicParsing="false" prefHeight="46.0" prefWidth="115.0" styleClass="filtre-ara-btn" text="Filtrele" />
+                        </HBox>
                      </children>
                   </HBox>
                </children>
-            </HBox>
-         </children>
-      </VBox>
-   </top>
-   <center>
-      <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0" styleClass="kart-scroll" BorderPane.alignment="CENTER">
-         <content>
-            <FlowPane fx:id="odaKartlariPane" hgap="18.0" prefHeight="200.0" prefWidth="200.0" styleClass="kart-flow" vgap="20.0">
-               <padding>
-                  <Insets bottom="25.0" left="25.0" right="25.0" top="20.0" />
-               </padding>
+            </VBox>
+         </top>
+         <center>
+            <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #16181f; -fx-border-width: 0;" BorderPane.alignment="CENTER">
+               <content>
+                  <FlowPane fx:id="odaKartlariPane" hgap="18.0" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #16181f; -fx-border-width: 0;" vgap="20.0">
+                     <padding>
+                        <Insets bottom="25.0" left="25.0" right="25.0" top="20.0" />
+                     </padding>
+                  </FlowPane>
+               </content>
+            </ScrollPane>
+         </center>
+      </BorderPane>
+      <AnchorPane managed="true" pickOnBounds="false" StackPane.alignment="TOP_RIGHT">
+         <children>
+            <VBox fx:id="dropdown" alignment="CENTER" layoutX="1042.0" layoutY="67.0" prefHeight="150.0" prefWidth="215.0" spacing="5.0" style="-fx-background-color: #16181f; -fx-border-color: #323949; -fx-border-width: 2px; -fx-border-radius: 12px; -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);" visible="false" AnchorPane.leftAnchor="1042.0" AnchorPane.rightAnchor="23.0">
                <children>
-                  <VBox alignment="CENTER" prefWidth="280.0" spacing="10.0" styleClass="oda-karti">
-                     <children>
-                        <StackPane onMouseClicked="#detayAc" prefHeight="200.0" prefWidth="278.0" style="-fx-cursor: hand;">
-                           <clip>
-                              <Rectangle arcHeight="18.0" arcWidth="18.0" height="200.0" width="278.0" />
-                           </clip>
-                           <children>
-                              <Pane prefHeight="200.0" prefWidth="278.0" styleClass="oda-img-kutu" />
-                           </children>
-                        </StackPane>
-                        <HBox alignment="CENTER_LEFT" prefHeight="42.0" prefWidth="273.0" spacing="12.0">
-                           <children>
-                              <Label prefHeight="23.0" prefWidth="128.0" styleClass="oda-baslik" text="ATAŞEHİR OTEL" />
-                              <Button mnemonicParsing="false" prefWidth="130.0" styleClass="rezervasyon-btn" text="Rezervasyon Yap" />
-                           </children>
-                           <padding>
-                              <Insets bottom="8.0" left="10.0" right="10.0" top="2.0" />
-                           </padding>
-                        </HBox>
-                     </children>
-                  </VBox>
-                  <VBox alignment="CENTER" prefWidth="280.0" spacing="10.0" styleClass="oda-karti">
-                     <children>
-                        <StackPane onMouseClicked="#detayAc" prefHeight="200.0" prefWidth="278.0" style="-fx-cursor: hand;">
-                           <clip>
-                              <Rectangle arcHeight="18.0" arcWidth="18.0" height="200.0" width="278.0" />
-                           </clip>
-                           <children>
-                              <Pane prefHeight="200.0" prefWidth="278.0" styleClass="oda-img-kutu" />
-                           </children>
-                        </StackPane>
-                        <HBox alignment="CENTER_LEFT" prefHeight="42.0" prefWidth="273.0" spacing="12.0">
-                           <children>
-                              <Label prefHeight="23.0" prefWidth="128.0" styleClass="oda-baslik" text="Tümosan Otel" />
-                              <Button mnemonicParsing="false" prefWidth="130.0" styleClass="rezervasyon-btn" text="Rezervasyon Yap" />
-                           </children>
-                           <padding>
-                              <Insets bottom="8.0" left="10.0" right="10.0" top="2.0" />
-                           </padding>
-                        </HBox>
-                     </children>
-                  </VBox>
-                  <VBox alignment="CENTER" prefWidth="280.0" spacing="10.0" styleClass="oda-karti">
-                     <children>
-                        <StackPane onMouseClicked="#detayAc" prefHeight="200.0" prefWidth="278.0" style="-fx-cursor: hand;">
-                           <clip>
-                              <Rectangle arcHeight="18.0" arcWidth="18.0" height="200.0" width="278.0" />
-                           </clip>
-                           <children>
-                              <Pane prefHeight="200.0" prefWidth="278.0" styleClass="oda-img-kutu" />
-                           </children>
-                        </StackPane>
-                        <HBox alignment="CENTER_LEFT" prefHeight="42.0" prefWidth="273.0" spacing="12.0">
-                           <children>
-                              <Label prefHeight="23.0" prefWidth="128.0" styleClass="oda-baslik" text="Hasancık Otel" />
-                              <Button mnemonicParsing="false" prefWidth="130.0" styleClass="rezervasyon-btn" text="Rezervasyon Yap" />
-                           </children>
-                           <padding>
-                              <Insets bottom="8.0" left="10.0" right="10.0" top="2.0" />
-                           </padding>
-                        </HBox>
-                     </children>
-                  </VBox>
-                  <VBox alignment="CENTER" prefWidth="280.0" spacing="10.0" styleClass="oda-karti">
-                     <children>
-                        <StackPane onMouseClicked="#detayAc" prefHeight="200.0" prefWidth="278.0" style="-fx-cursor: hand;">
-                           <clip>
-                              <Rectangle arcHeight="18.0" arcWidth="18.0" height="200.0" width="278.0" />
-                           </clip>
-                           <children>
-                              <Pane prefHeight="200.0" prefWidth="278.0" styleClass="oda-img-kutu" />
-                           </children>
-                        </StackPane>
-                        <HBox alignment="CENTER_LEFT" prefHeight="42.0" prefWidth="273.0" spacing="12.0">
-                           <children>
-                              <Label prefHeight="23.0" prefWidth="128.0" styleClass="oda-baslik" text="Delice Otel" />
-                              <Button mnemonicParsing="false" prefWidth="130.0" styleClass="rezervasyon-btn" text="Rezervasyon Yap" />
-                           </children>
-                           <padding>
-                              <Insets bottom="8.0" left="10.0" right="10.0" top="2.0" />
-                           </padding>
-                        </HBox>
-                     </children>
-                  </VBox>
-                  <VBox alignment="CENTER" prefWidth="280.0" spacing="10.0" styleClass="oda-karti">
-                     <children>
-                        <StackPane onMouseClicked="#detayAc" prefHeight="200.0" prefWidth="278.0" style="-fx-cursor: hand;">
-                           <clip>
-                              <Rectangle arcHeight="18.0" arcWidth="18.0" height="200.0" width="278.0" />
-                           </clip>
-                           <children>
-                              <Pane prefHeight="200.0" prefWidth="278.0" styleClass="oda-img-kutu" />
-                           </children>
-                        </StackPane>
-                        <HBox alignment="CENTER_LEFT" prefHeight="42.0" prefWidth="273.0" spacing="12.0">
-                           <children>
-                              <Label prefHeight="23.0" prefWidth="128.0" styleClass="oda-baslik" text="Demirel Otel" />
-                              <Button mnemonicParsing="false" prefWidth="130.0" styleClass="rezervasyon-btn" text="Rezervasyon Yap" />
-                           </children>
-                           <padding>
-                              <Insets bottom="8.0" left="10.0" right="10.0" top="2.0" />
-                           </padding>
-                        </HBox>
-                     </children>
-                  </VBox>
+                  <Label fx:id="lblKullaniciAdi" alignment="CENTER" prefHeight="40.0" prefWidth="215.0" style="-fx-text-fill: white; -fx-font-size: 17;" text="Misafir" />
+                  <Label fx:id="lblKullaniciRol" alignment="CENTER" layoutX="12.0" layoutY="12.0" prefHeight="40.0" prefWidth="215.0" style="-fx-text-fill: #94a3b8; -fx-font-size: 14;" text="Giriş yapılmadı" />
+                  <Button fx:id="btnOturumIslem" contentDisplay="CENTER" mnemonicParsing="false" onMouseClicked="#loginPage" prefHeight="41.0" prefWidth="204.0" style="-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 12px;" text="Giriş Yap">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
                </children>
-            </FlowPane>
-         </content>
-      </ScrollPane>
-   </center>
-</BorderPane>
+            </VBox>
+         </children>
+      </AnchorPane>
+   </children>
+</StackPane>

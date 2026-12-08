@@ -1,9 +1,16 @@
 package frontend.src.controllers;
 
 import backend.model.Otel;
+import backend.model.Rezervasyon;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 
 public class DetayController {
@@ -15,15 +22,37 @@ public class DetayController {
     private Label lblDetayAciklama;
 
     @FXML
+    private Button rezervasyonBtn;
+    @FXML
+    private Button backToMainBtn;
+
+    @FXML
     private Label lblDetayFiyat;
+
+    @FXML
+    private TextField txtMusteriAdi;
+
+    @FXML
+    private TextField txtTelefon;
+
+    @FXML
+    private ComboBox<String> cmbOdaTipi;
+
+    @FXML
+    private ComboBox<String> cmbKisiSayisi;
+
+    @FXML
+    private DatePicker dpGirisTarihi;
 
     private BorderPane anaBorderPane;
     private Node oncekiEkran;
+    private MainController mainController;
     private int seciliOtelId;
 
-    public void setAnaEkran(BorderPane anaBorderPane, Node oncekiEkran) {
+    public void setAnaEkran(BorderPane anaBorderPane, Node oncekiEkran, MainController mainController) {
         this.anaBorderPane = anaBorderPane;
         this.oncekiEkran = oncekiEkran;
+        this.mainController = mainController;
     }
 
     public void veriYukle(String otelAdi, String aciklama, String fiyat) {
@@ -35,8 +64,8 @@ public class DetayController {
     public void otelYukle(Otel otel) {
         this.seciliOtelId = otel.getId();
         lblDetayOtelAdi.setText(otel.getAd());
-        lblDetayAciklama.setText("Şehir: " + otel.getSehir());
-        lblDetayFiyat.setText(otel.getFiyat() + " ₺ / Gece");
+        lblDetayAciklama.setText("Şehir: " + otel.getSehir() + " | Mevcut Boş Oda: " + otel.getBosOdaSayisi());
+        lblDetayFiyat.setText(String.format("%.0f ₺ / Gece", otel.getFiyat()));
     }
 
     public int getSeciliOtelId() {
@@ -44,8 +73,62 @@ public class DetayController {
     }
 
     @FXML
+    public void initialize() {
+        hoverEffect(rezervasyonBtn,  "#0ea5e9", "#0e4ce9", 5);
+        hoverEffect(backToMainBtn,  "#0ea5e9", "#0e4ce9", 5);
+    }
+
+    @FXML
+    private void rezervasyonOlustur() {
+        String ad = (txtMusteriAdi != null) ? txtMusteriAdi.getText() : "";
+        String tel = (txtTelefon != null) ? txtTelefon.getText() : "";
+        String oda = (cmbOdaTipi != null && cmbOdaTipi.getValue() != null) ? cmbOdaTipi.getValue() : "Standart";
+        String tarih = (dpGirisTarihi != null && dpGirisTarihi.getValue() != null) ? dpGirisTarihi.getValue().toString() : "";
+
+        int kisi = 1;
+        if (cmbKisiSayisi != null && cmbKisiSayisi.getValue() != null) {
+            String secim = cmbKisiSayisi.getValue().replaceAll("[^0-9]", "");
+            if (!secim.isEmpty()) {
+                kisi = Integer.parseInt(secim);
+            }
+        }
+
+        Rezervasyon sonuc = MainController.otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, tarih);
+
+        if (sonuc != null) {
+            Otel guncelOtel = MainController.otelSistemi.otelBul(seciliOtelId);
+            if (guncelOtel != null) {
+                otelYukle(guncelOtel);
+            }
+            bilgiGoster("Rezervasyon Durumu", "Rezervasyonunuz oluşturuldu. Durum: " + sonuc.getDurum());
+        } else {
+            bilgiGoster("Hata", "Lütfen adınızı ve geçerli bilgileri eksiksiz giriniz.");
+        }
+    }
+
+    private void bilgiGoster(String baslik, String mesaj) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(baslik);
+        alert.setHeaderText(null);
+        alert.setContentText(mesaj);
+        alert.showAndWait();
+    }
+
+    private void hoverEffect(Button btn, String normalHex, String hoverHex, double radius) {
+        if (btn == null) return;
+        String baseStyle = "-fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: " + radius + "px; -fx-padding: 7px 12px;";
+        btn.setStyle(baseStyle + "-fx-background-color: " + normalHex + ";");
+        btn.setCursor(Cursor.HAND);
+        btn.setOnMouseEntered(e -> btn.setStyle(baseStyle + "-fx-background-color: " + hoverHex + ";"));
+        btn.setOnMouseExited(e -> btn.setStyle(baseStyle + "-fx-background-color: " + normalHex + ";"));
+    }
+
+    @FXML
     private void kapat() {
         if (anaBorderPane != null && oncekiEkran != null) {
+            if (mainController != null) {
+                mainController.otelleriEkranaBas(MainController.otelSistemi.otelleriGetir());
+            }
             anaBorderPane.setCenter(oncekiEkran);
         }
     }
