@@ -9,8 +9,11 @@ import backend.model.Islem;
 import backend.model.Kullanici;
 import backend.model.Otel;
 import backend.model.Rezervasyon;
+import backend.service.Dogrulama;
+import backend.service.DogrulamaKodu;
 import backend.service.KullaniciSistemi;
 import backend.service.OtelSistemi;
+import backend.service.SistemContext;
 import backend.veriyapilari.FiyatBST;
 import backend.veriyapilari.IslemYigini;
 import backend.veriyapilari.OtelBagliListe;
@@ -32,17 +35,20 @@ public class BackendTest {
         System.out.println("     BACKEND OTOMATİK TEST PAKETİ");
         System.out.println("==========================================");
 
-        // 1-3: Sadece RAM üzerinde çalışan saf veri yapısı testleri
+        // 1-4: Sadece RAM üzerinde çalışan saf veri yapısı ve doğrulama testleri
         bagliListeTestleri();
         fiyatBstTestleri();
         kuyrukVeYiginTestleri();
+        dogrulamaVeOtpTestleri();
 
-        // 4-5: Dosya kullanan sistem testleri (mevcut .txt dosyaları yedeklenip geri yüklenir)
+        // 5-7: Dosya kullanan sistem testleri (mevcut .txt dosyaları yedeklenip geri yüklenir)
         byte[][] yedekler = dosyalariYedekleVeTemizle();
         try {
             kullaniciSistemiTestleri();
             otelSistemiEntegrasyonTestleri();
+            sistemContextTestleri();
         } finally {
+            SistemContext.sifirla();
             dosyalariGeriYukle(yedekler);
         }
 
@@ -131,9 +137,76 @@ public class BackendTest {
                 yigin.sonIslemiGor() == i2 && yigin.geriAl() == i2 && yigin.geriAl() == i1 && yigin.bosMu());
     }
 
-    // ==================== 4. KULLANICI SİSTEMİ TESTLERİ ====================
+    // ==================== 4. DOĞRULAMA & OTP TESTLERİ ====================
+    private static void dogrulamaVeOtpTestleri() {
+        baslik("4. Dogrulama (Kurallar) & DogrulamaKodu (OTP)");
+
+        kontrolEt("Kullanıcı adı kuralları doğru çalışıyor",
+                Dogrulama.kullaniciAdiKontrol("samet_01") == null
+                        && Dogrulama.kullaniciAdiKontrol("1samet") != null
+                        && Dogrulama.kullaniciAdiKontrol("abc") != null
+                        && Dogrulama.kullaniciAdiKontrol("samet!1") != null);
+
+        kontrolEt("Şifre kuralları (rakamla başlama, özel karakter, büyük/küçük/rakam) çalışıyor",
+                Dogrulama.sifreKontrol("Samet123") == null
+                        && Dogrulama.sifreKontrol("1Samet23") != null
+                        && Dogrulama.sifreKontrol("Samet!12") != null
+                        && Dogrulama.sifreKontrol("samet123") != null
+                        && Dogrulama.sifreKontrol("SametAbc") != null
+                        && Dogrulama.sifreKontrol("Ab1") != null);
+
+        kontrolEt("E-posta doğrulama kuralları çalışıyor",
+                Dogrulama.epostaKontrol("samet@ornek.com") == null
+                        && Dogrulama.epostaKontrol("gecersiz.com") != null
+                        && Dogrulama.epostaKontrol("sa;met@ornek.com") != null);
+
+        kontrolEt("Telefon doğrulama (05 + 11 hane) çalışıyor",
+                Dogrulama.telefonKontrol("05551234567") == null
+                        && Dogrulama.telefonKontrol("04551234567") != null
+                        && Dogrulama.telefonKontrol("0555123456") != null
+                        && Dogrulama.telefonKontrol("0555abc4567") != null);
+
+        kontrolEt("Otel bilgi doğrulama sınırları (yıldız, puan, ;) çalışıyor",
+                Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") == null
+                        && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 3, 6, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
+                        && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 3, 5, 10.5, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
+                        && Dogrulama.otelBilgiKontrol("Test;1", "Antalya", "Kemer", 2500, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null);
+
+        DogrulamaKodu otp = new DogrulamaKodu();
+        String kod = otp.yeniKodUret();
+        kontrolEt("OTP tam 6 haneli sayısal kod üretiyor", kod != null && kod.matches("^[0-9]{6}$"));
+
+        String yanlis = kod.equals("000000") ? "111111" : "000000";
+        otp.dogrula(yanlis);
+        otp.dogrula(yanlis);
+        String ucuncuHata = otp.dogrula(yanlis);
+        kontrolEt("3 hatalı denemede OTP iptal ediliyor", ucuncuHata != null && !otp.aktifKodVarMi());
+
+        String yeniKod = otp.yeniKodUret();
+        kontrolEt("Doğru OTP onaylanıp sıfırlanıyor", otp.dogrula(yeniKod) == null && !otp.aktifKodVarMi());
+
+        DogrulamaKodu kisaOtp = new DogrulamaKodu(30);
+        String kisaKod = kisaOtp.yeniKodUret();
+        try {
+            Thread.sleep(60);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        kontrolEt("Süresi dolan OTP reddediliyor", kisaOtp.dogrula(kisaKod) != null && !kisaOtp.aktifKodVarMi());
+
+        Otel satirOtel = Otel.metinOtelOlustur(
+                "99;Test Otel;İzmir;Çeşme;4500,5;3;4;8,7;250;Butik Otel;Evet;Wi-Fi,Plaj;Denize yakın.;otel_99.jpg");
+        kontrolEt("14 alanlı satır (virgüllü puan ve Evet dahil) doğru ayrıştırılıyor",
+                satirOtel.getIlce().equals("Çeşme")
+                        && satirOtel.getFiyat() == 4500.5
+                        && satirOtel.getPuan() == 8.7
+                        && satirOtel.isUcretsizIptal()
+                        && satirOtel.getOzellikDizisi().length == 2);
+    }
+
+    // ==================== 5. KULLANICI SİSTEMİ TESTLERİ ====================
     private static void kullaniciSistemiTestleri() {
-        baslik("4. KullaniciSistemi (Kayıt, Giriş, Admin)");
+        baslik("5. KullaniciSistemi (Kayıt, Giriş, Admin, 2 Aşamalı OTP)");
 
         KullaniciSistemi ks = new KullaniciSistemi();
 
@@ -149,11 +222,43 @@ public class BackendTest {
 
         ks.cikisYap();
         kontrolEt("Çıkış işlemi aktif kullanıcıyı temizledi", ks.getAktifKullanici() == null);
+
+        // Yeni 2 aşamalı doğrulamalı kayıt testleri
+        kontrolEt("Kurallara aykırı şifreyle kod üretimi engellendi",
+                ks.kayitKoduOlustur("ahmet_01", "1Ahmet23", "ahmet@test.com", "05559876543") == null
+                        && ks.getSonHataMesaji() != null);
+
+        String otpKodu = ks.kayitKoduOlustur("ahmet_01", "Ahmet123", "ahmet@test.com", "05559876543");
+        kontrolEt("Geçerli bilgilerle kod üretildi, onay öncesi kullanıcı kaydedilmedi",
+                otpKodu != null && ks.bekleyenKayitVarMi() && ks.girisYap("ahmet_01", "Ahmet123") == null);
+
+        String yanlisKod = otpKodu.equals("123456") ? "654321" : "123456";
+        String hata = ks.kayitKoduDogrulaVeTamamla(yanlisKod);
+        kontrolEt("Yanlış kodda kayıt tamamlanmadı ve kalan hak 2'ye düştü",
+                hata != null && ks.getKalanKodDenemeHakki() == 2);
+
+        String sonuc = ks.kayitKoduDogrulaVeTamamla(otpKodu);
+        Kullanici epostaIleGiris = ks.girisYap("ahmet@test.com", "Ahmet123");
+        kontrolEt("Doğru kodla kayıt tamamlandı ve e-posta ile giriş başarılı",
+                sonuc == null && !ks.bekleyenKayitVarMi()
+                        && epostaIleGiris != null
+                        && epostaIleGiris.getKullaniciAdi().equals("ahmet_01"));
+
+        kontrolEt("Aynı e-posta veya telefonla ikinci kayıt engellendi",
+                ks.kayitKoduOlustur("mehmet_02", "Mehmet123", "ahmet@test.com", "05551112233") == null
+                        && ks.kayitKoduOlustur("mehmet_02", "Mehmet123", "mehmet@test.com", "05559876543") == null);
+
+        KullaniciSistemi yeniKs = new KullaniciSistemi();
+        Kullanici yuklenen = yeniKs.girisYap("ahmet@test.com", "Ahmet123");
+        kontrolEt("5 alanlı kullanıcı (e-posta + telefon) dosyadan eksiksiz yüklendi",
+                yuklenen != null
+                        && yuklenen.getEposta().equals("ahmet@test.com")
+                        && yuklenen.getTelefon().equals("05559876543"));
     }
 
-    // ==================== 5. UÇTAN UCA ENTEGRASYON TESTLERİ ====================
+    // ==================== 6. UÇTAN UCA ENTEGRASYON TESTLERİ ====================
     private static void otelSistemiEntegrasyonTestleri() {
-        baslik("5. OtelSistemi (Tam Akış: BST + Kuyruk + Undo + Dosya)");
+        baslik("6. OtelSistemi (14 Alan + Silme Koruması + BST + Kuyruk + Undo + Dosya)");
 
         OtelSistemi sistem = new OtelSistemi();
 
@@ -192,19 +297,68 @@ public class BackendTest {
                         && sistem.onayliRezervasyonlariGetir().length == 1
                         && sistem.onayliRezervasyonlariGetir()[0].getMusteriAdi().equals("Veli"));
 
-        // Otel silme + Undo testi
+        // Aktif rezervasyonu olan o1 silinememeli
+        kontrolEt("Aktif rezervasyonu olan otelin silinmesi engellendi",
+                sistem.otelinAktifRezervasyonuVarMi(o1.getId()) && sistem.otelSil(o1.getId()) == null);
+
+        // Rezervasyonu olmayan o2 silinip geri alınabilmeli
         sistem.otelSil(o2.getId());
         kontrolEt("Otel silme çalışıyor", sistem.otelleriGetir().length == 1);
         sistem.sonIslemiGeriAl();
         kontrolEt("Otel silme geri alındı (Linked List + BST geri yüklendi)",
                 sistem.otelleriGetir().length == 2 && sistem.enPahali().getId() == o2.getId());
 
+        // 14 alanlı yeni otel ekleme, güncelleme ve Undo testi
+        Otel o3 = sistem.otelEkle("Maxx Royal Kemer", "Antalya", "Kemer", 8500, 4,
+                5, 9.4, 1240, "Tatil Köyü", true,
+                "Ücretsiz Wi-Fi,Havuz,SPA", "Denize sıfır lüks tatil.", "otel_1.jpg");
+        kontrolEt("14 alanlı otel ekleme ve özellik dizisi çalışıyor",
+                o3 != null && o3.getIlce().equals("Kemer") && o3.getOzellikDizisi().length == 3);
+
+        sistem.otelGuncelle(o3.getId(), "Maxx Royal Belek", "Antalya", "Belek", 9500, 2,
+                4, 8.9, 1300, "Otel", false, "Wi-Fi", "Güncel açıklama.", "otel_2.jpg");
+        sistem.sonIslemiGeriAl();
+        Otel geriDonen = sistem.otelBul(o3.getId());
+        kontrolEt("14 alanlı güncelleme geri alındığında tüm yeni alanlar eski haline döndü",
+                geriDonen.getIlce().equals("Kemer")
+                        && geriDonen.getYildiz() == 5
+                        && geriDonen.getPuan() == 9.4
+                        && geriDonen.getYorumSayisi() == 1240
+                        && geriDonen.isUcretsizIptal()
+                        && geriDonen.getGorsel().equals("otel_1.jpg"));
+
         // Kalıcılık testi: Program kapanıp yeniden açılmış gibi yeni nesne oluştur
         OtelSistemi yeniOturum = new OtelSistemi();
-        kontrolEt("Dosyadan yeniden yükleme (kalıcılık) eksiksiz çalışıyor",
-                yeniOturum.otelleriGetir().length == 2
+        Otel yuklenenO3 = yeniOturum.otelBul(o3.getId());
+        kontrolEt("Dosyadan yeniden yükleme (kalıcılık) 14 alan ve rezervasyonlarla eksiksiz çalışıyor",
+                yeniOturum.otelleriGetir().length == 3
+                        && yuklenenO3 != null
+                        && yuklenenO3.getIlce().equals("Kemer")
+                        && yuklenenO3.getPuan() == 9.4
+                        && yuklenenO3.getGorsel().equals("otel_1.jpg")
                         && yeniOturum.onayliRezervasyonlariGetir().length == 1
                         && yeniOturum.onayliRezervasyonlariGetir()[0].getMusteriAdi().equals("Veli"));
+    }
+
+    // ==================== 7. SİSTEM CONTEXT (SINGLETON) TESTLERİ ====================
+    private static void sistemContextTestleri() {
+        baslik("7. SistemContext (Frontend Singleton Köprüsü)");
+
+        SistemContext.sifirla();
+        SistemContext c1 = SistemContext.getInstance();
+        SistemContext c2 = SistemContext.getInstance();
+        kontrolEt("SistemContext tekil (Singleton) nesne döndürüyor", c1 == c2);
+
+        c1.getKullaniciSistemi().girisYap("admin", "admin123");
+        kontrolEt("Admin oturumu tüm ekranlar arasında ortak paylaşılıyor",
+                c2.adminOturumuAcikMi() && c2.getAktifKullanici().getKullaniciAdi().equals("admin"));
+
+        Otel secilen = c1.getOtelSistemi().otelleriGetir()[0];
+        c1.setSeciliOtel(secilen);
+        boolean seciliAktarildi = (c2.getSeciliOtel() == secilen);
+        c1.oturumuKapat();
+        kontrolEt("Seçili otel aktarımı ve oturum kapatma çalışıyor",
+                seciliAktarildi && c2.getAktifKullanici() == null && c2.getSeciliOtel() == null);
     }
 
     // ==================== YARDIMCI METOTLAR ====================

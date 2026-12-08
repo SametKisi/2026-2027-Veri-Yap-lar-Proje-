@@ -18,6 +18,12 @@ public class KullaniciListesi {
         if (yeni == null || bul(yeni.getKullaniciAdi()) != null) {
             return false;
         }
+        if (!yeni.getEposta().isEmpty() && epostaIleBul(yeni.getEposta()) != null) {
+            return false;
+        }
+        if (!yeni.getTelefon().isEmpty() && telefonIleBul(yeni.getTelefon()) != null) {
+            return false;
+        }
 
         KullaniciNode yeniDugum = new KullaniciNode(yeni);
         if (head == null) {
@@ -32,18 +38,62 @@ public class KullaniciListesi {
     }
 
     public Kullanici bul(String kullaniciAdi) {
-        if (kullaniciAdi == null) {
+        if (kullaniciAdi == null || kullaniciAdi.trim().isEmpty()) {
             return null;
         }
 
+        String aranan = kullaniciAdi.trim();
         KullaniciNode temp = head;
         while (temp != null) {
-            if (temp.veri.getKullaniciAdi().equalsIgnoreCase(kullaniciAdi.trim())) {
+            if (temp.veri.getKullaniciAdi().equalsIgnoreCase(aranan)) {
                 return temp.veri;
             }
             temp = temp.next;
         }
         return null;
+    }
+
+    public Kullanici epostaIleBul(String eposta) {
+        if (eposta == null || eposta.trim().isEmpty()) {
+            return null;
+        }
+
+        String aranan = eposta.trim();
+        KullaniciNode temp = head;
+        while (temp != null) {
+            if (!temp.veri.getEposta().isEmpty()
+                    && temp.veri.getEposta().equalsIgnoreCase(aranan)) {
+                return temp.veri;
+            }
+            temp = temp.next;
+        }
+        return null;
+    }
+
+    public Kullanici telefonIleBul(String telefon) {
+        if (telefon == null || telefon.trim().isEmpty()) {
+            return null;
+        }
+
+        String aranan = telefon.trim();
+        KullaniciNode temp = head;
+        while (temp != null) {
+            if (!temp.veri.getTelefon().isEmpty()
+                    && temp.veri.getTelefon().equals(aranan)) {
+                return temp.veri;
+            }
+            temp = temp.next;
+        }
+        return null;
+    }
+
+    // Giriş ekranında kullanıcı adı veya e-posta ile oturum açabilmek için.
+    public Kullanici girisKimligiIleBul(String kimlik) {
+        Kullanici bulunan = bul(kimlik);
+        if (bulunan != null) {
+            return bulunan;
+        }
+        return epostaIleBul(kimlik);
     }
 
     public Kullanici[] tumKullanicilariGetir() {

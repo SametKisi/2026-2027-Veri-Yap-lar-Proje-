@@ -37,7 +37,7 @@ public class KullaniciDosyaYoneticisi {
         }
     }
 
-    // - DOSYAYI OKUYUP BAĞLI LİSTEYE YÜKLEME.
+    // - DOSYAYI OKUYUP BAĞLI LİSTEYE YÜKLEME (eski 3'lü ve yeni 5'li formatı destekler).
     public void kullanicilariOku(KullaniciListesi liste) {
         if (liste == null) {
             return;
@@ -57,7 +57,7 @@ public class KullaniciDosyaYoneticisi {
                 }
 
                 String[] parcalar = satir.split(";", -1);
-                if (parcalar.length != 3) {
+                if (parcalar.length != 3 && parcalar.length != 5) {
                     System.out.println("Bozuk kullanici satiri atlandi: " + satir);
                     continue;
                 }
@@ -65,12 +65,14 @@ public class KullaniciDosyaYoneticisi {
                 String kullaniciAdi = parcalar[0].trim();
                 String sifre = parcalar[1].trim();
                 String rol = parcalar[2].trim();
+                String eposta = (parcalar.length == 5) ? parcalar[3].trim() : "";
+                String telefon = (parcalar.length == 5) ? parcalar[4].trim() : "";
 
                 if (kullaniciAdi.isEmpty() || sifre.isEmpty() || rol.isEmpty()) {
                     continue;
                 }
 
-                liste.ekle(new Kullanici(kullaniciAdi, sifre, rol));
+                liste.ekle(new Kullanici(kullaniciAdi, sifre, rol, eposta, telefon));
             }
         } catch (IOException e) {
             System.out.println("Kullanici dosyasi okuma hatasi: " + e.getMessage());

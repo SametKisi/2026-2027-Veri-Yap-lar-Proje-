@@ -60,18 +60,37 @@ public class OtelSistemi {
         }
     }
 
+    private boolean noktaliVirgulVarMi(String... metinler) {
+        for (String m : metinler) {
+            if (m != null && m.contains(";")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ==================== OTEL İŞLEMLERİ ====================
 
-    public Otel otelEkle(String ad, String sehir, double fiyat, int bosOdaSayisi) {
+    // Yeni 14 alanlı tam otel ekleme metodu.
+    public Otel otelEkle(String ad, String sehir, String ilce, double fiyat, int bosOdaSayisi,
+            int yildiz, double puan, int yorumSayisi, String konaklamaTuru,
+            boolean ucretsizIptal, String ozellikler, String aciklama, String gorsel) {
         if (ad == null || sehir == null || ad.trim().isEmpty() || sehir.trim().isEmpty()) {
             return null;
         }
-        if (ad.contains(";") || sehir.contains(";") || !Double.isFinite(fiyat) || fiyat <= 0 || bosOdaSayisi < 0) {
+        if (noktaliVirgulVarMi(ad, sehir, ilce, konaklamaTuru, ozellikler, aciklama, gorsel)) {
+            return null;
+        }
+        if (!Double.isFinite(fiyat) || fiyat <= 0 || bosOdaSayisi < 0
+                || yildiz < 1 || yildiz > 5
+                || !Double.isFinite(puan) || puan < 0.0 || puan > 10.0
+                || yorumSayisi < 0) {
             return null;
         }
 
         sonOtelId++;
-        Otel yeniOtel = new Otel(sonOtelId, ad.trim(), sehir.trim(), fiyat, bosOdaSayisi);
+        Otel yeniOtel = new Otel(sonOtelId, ad.trim(), sehir.trim(), ilce, fiyat, bosOdaSayisi,
+                yildiz, puan, yorumSayisi, konaklamaTuru, ucretsizIptal, ozellikler, aciklama, gorsel);
         liste.ekle(yeniOtel);
         bst.ekle(yeniOtel);
         islemYigini.islemKaydet(new Islem(Islem.Tur.OTEL_EKLE, yeniOtel));
@@ -79,12 +98,33 @@ public class OtelSistemi {
         return yeniOtel;
     }
 
-    // Eski çağrılarla uyumluluk için varsayılan 5 boş odalı ekleme.
+    // Eski 4 parametreli çağrılarla uyumluluk için.
+    public Otel otelEkle(String ad, String sehir, double fiyat, int bosOdaSayisi) {
+        return otelEkle(ad, sehir, "Merkez", fiyat, bosOdaSayisi, 3, 8.0, 0, "Otel", true, "", "", "");
+    }
+
+    // Eski 3 parametreli çağrılarla uyumluluk için varsayılan 5 boş odalı ekleme.
     public Otel otelEkle(String ad, String sehir, double fiyat) {
         return otelEkle(ad, sehir, fiyat, 5);
     }
 
+    // Otele ait onaylı veya sırada bekleyen aktif rezervasyon var mı kontrolü.
+    public boolean otelinAktifRezervasyonuVarMi(int otelId) {
+        Rezervasyon[] hepsi = tumRezervasyonlariGetir();
+        for (Rezervasyon r : hepsi) {
+            if (r.getOtelId() == otelId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Otel otelSil(int id) {
+        // Aktif veya bekleme kuyruğunda rezervasyonu olan otelin silinmesini engelle.
+        if (otelinAktifRezervasyonuVarMi(id)) {
+            return null;
+        }
+
         Otel silinen = liste.sil(id);
         if (silinen != null) {
             bst.sil(silinen);
@@ -94,11 +134,22 @@ public class OtelSistemi {
         return silinen;
     }
 
-    public boolean otelGuncelle(int id, String yeniAd, String yeniSehir, double yeniFiyat, int yeniBosOda) {
+    // Yeni 14 alanlı tam otel güncelleme metodu.
+    public boolean otelGuncelle(int id, String yeniAd, String yeniSehir, String yeniIlce,
+            double yeniFiyat, int yeniBosOda, int yeniYildiz, double yeniPuan,
+            int yeniYorumSayisi, String yeniKonaklamaTuru, boolean yeniUcretsizIptal,
+            String yeniOzellikler, String yeniAciklama, String yeniGorsel) {
         if (yeniAd == null || yeniSehir == null || yeniAd.trim().isEmpty() || yeniSehir.trim().isEmpty()) {
             return false;
         }
-        if (yeniAd.contains(";") || yeniSehir.contains(";") || !Double.isFinite(yeniFiyat) || yeniFiyat <= 0 || yeniBosOda < 0) {
+        if (noktaliVirgulVarMi(yeniAd, yeniSehir, yeniIlce, yeniKonaklamaTuru,
+                yeniOzellikler, yeniAciklama, yeniGorsel)) {
+            return false;
+        }
+        if (!Double.isFinite(yeniFiyat) || yeniFiyat <= 0 || yeniBosOda < 0
+                || yeniYildiz < 1 || yeniYildiz > 5
+                || !Double.isFinite(yeniPuan) || yeniPuan < 0.0 || yeniPuan > 10.0
+                || yeniYorumSayisi < 0) {
             return false;
         }
 
@@ -107,7 +158,7 @@ public class OtelSistemi {
             return false;
         }
 
-        // Geri Al (Undo) için güncelleme öncesi halini sakla.
+        // Geri Al (Undo) için güncelleme öncesi tüm alanların kopyasını sakla.
         Otel eskiHali = otel.kopyala();
         boolean fiyatDegisti = Double.compare(otel.getFiyat(), yeniFiyat) != 0;
 
@@ -117,8 +168,17 @@ public class OtelSistemi {
 
         otel.setAd(yeniAd.trim());
         otel.setSehir(yeniSehir.trim());
+        otel.setIlce(yeniIlce);
         otel.setFiyat(yeniFiyat);
         otel.setBosOdaSayisi(yeniBosOda);
+        otel.setYildiz(yeniYildiz);
+        otel.setPuan(yeniPuan);
+        otel.setYorumSayisi(yeniYorumSayisi);
+        otel.setKonaklamaTuru(yeniKonaklamaTuru);
+        otel.setUcretsizIptal(yeniUcretsizIptal);
+        otel.setOzellikler(yeniOzellikler);
+        otel.setAciklama(yeniAciklama);
+        otel.setGorsel(yeniGorsel);
 
         if (fiyatDegisti) {
             bst.ekle(otel);
@@ -129,7 +189,18 @@ public class OtelSistemi {
         return true;
     }
 
-    // Eski 4 parametreli çağrılarla uyumluluk için mevcut oda sayısını korur.
+    // Eski 5 parametreli çağrılarla uyumluluk için ekstra alanları korur.
+    public boolean otelGuncelle(int id, String yeniAd, String yeniSehir, double yeniFiyat, int yeniBosOda) {
+        Otel otel = liste.bul(id);
+        if (otel == null) {
+            return false;
+        }
+        return otelGuncelle(id, yeniAd, yeniSehir, otel.getIlce(), yeniFiyat, yeniBosOda,
+                otel.getYildiz(), otel.getPuan(), otel.getYorumSayisi(), otel.getKonaklamaTuru(),
+                otel.isUcretsizIptal(), otel.getOzellikler(), otel.getAciklama(), otel.getGorsel());
+    }
+
+    // Eski 4 parametreli çağrılarla uyumluluk için mevcut oda sayısını ve ekstra alanları korur.
     public boolean otelGuncelle(int id, String yeniAd, String yeniSehir, double yeniFiyat) {
         Otel otel = liste.bul(id);
         if (otel == null) {
@@ -188,7 +259,7 @@ public class OtelSistemi {
         String temizOda = (oda == null || oda.trim().isEmpty()) ? "Standart" : oda.trim();
         String temizTarih = (girisTarihi == null) ? "" : girisTarihi.trim();
 
-        if (temizAd.contains(";") || temizTel.contains(";") || temizOda.contains(";") || temizTarih.contains(";")) {
+        if (noktaliVirgulVarMi(temizAd, temizTel, temizOda, temizTarih)) {
             return null;
         }
 
@@ -348,8 +419,17 @@ public class OtelSistemi {
                         }
                         mevcut.setAd(eskiHali.getAd());
                         mevcut.setSehir(eskiHali.getSehir());
+                        mevcut.setIlce(eskiHali.getIlce());
                         mevcut.setFiyat(eskiHali.getFiyat());
                         mevcut.setBosOdaSayisi(eskiHali.getBosOdaSayisi());
+                        mevcut.setYildiz(eskiHali.getYildiz());
+                        mevcut.setPuan(eskiHali.getPuan());
+                        mevcut.setYorumSayisi(eskiHali.getYorumSayisi());
+                        mevcut.setKonaklamaTuru(eskiHali.getKonaklamaTuru());
+                        mevcut.setUcretsizIptal(eskiHali.isUcretsizIptal());
+                        mevcut.setOzellikler(eskiHali.getOzellikler());
+                        mevcut.setAciklama(eskiHali.getAciklama());
+                        mevcut.setGorsel(eskiHali.getGorsel());
                         if (fiyatDegisti) {
                             bst.ekle(mevcut);
                         }
