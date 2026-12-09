@@ -4,12 +4,14 @@ import java.io.IOException;
 
 import backend.model.Kullanici;
 import backend.service.KullaniciSistemi;
+import backend.service.SistemContext;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -17,75 +19,65 @@ import javafx.stage.Stage;
 
 public class LoginController {
 
-    public static KullaniciSistemi kullaniciSistemi = new KullaniciSistemi();
+    private final SistemContext context = SistemContext.getInstance();
+    private final KullaniciSistemi kullaniciSistemi = context.getKullaniciSistemi();
 
-    @FXML
-    private TextField kullaniciAdiField;
-
-    @FXML
-    private TextField Eposta;
-
-    @FXML
-    private PasswordField sifreField;
-    @FXML
-    private PasswordField sifreTekrariField;
-
-    @FXML
-    private Label hataLabel;
+    @FXML private TextField kullaniciAdiField;
+    @FXML private TextField Eposta;
+    @FXML private TextField telefonField;
+    @FXML private TextField dogrulamaKoduField;
+    @FXML private PasswordField sifreField;
+    @FXML private PasswordField sifreTekrariField;
+    @FXML private Label hataLabel;
 
     @FXML
     public void initialize() {
-        hataLabel.setText("");
+        if (hataLabel != null) {
+            hataLabel.setText("");
+        }
     }
 
     @FXML
-    private void loginGuest(){
-        try{
-            kullaniciSistemi.cikisYap();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/MainScreen.fxml"));
-            Parent loginRoot = loader.load();
-            kullaniciAdiField.getScene().setRoot(loginRoot);
-        }
-        catch(IOException e)
-        {
-            e.printStackTrace();
-        }
-    }
-    @FXML 
-    private void registerPage(){
+    private void loginGuest() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/RegisterPage.fxml"));
-            Parent loginRoot = loader.load();
-            kullaniciAdiField.getScene().setRoot(loginRoot);
-            
-        } catch (Exception e) {
+            context.oturumuKapat();
+            ekranDegistir("../view/MainScreen.fxml");
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    @FXML 
-    private void loginPage(){
+    @FXML
+    private void registerPage() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/LoginPage.fxml"));
-            Parent loginRoot = loader.load();
-            kullaniciAdiField.getScene().setRoot(loginRoot);
-            
-        } catch (Exception e) {
+            kullaniciSistemi.bekleyenKaydiIptalEt();
+            ekranDegistir("../view/RegisterPage.fxml");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void loginPage() {
+        try {
+            kullaniciSistemi.bekleyenKaydiIptalEt();
+            ekranDegistir("../view/LoginPage.fxml");
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
     @FXML
     private void girisYap(ActionEvent event) throws IOException {
-        String kAdi = kullaniciAdiField.getText();
+        String kAdiVeyaEposta = kullaniciAdiField.getText();
         String sifre = sifreField.getText();
 
-        if (kAdi == null || kAdi.trim().isEmpty() || sifre == null || sifre.isEmpty()) {
-            hataLabel.setText("Lütfen kullanıcı adı ve şifre girin!");
+        if (kAdiVeyaEposta == null || kAdiVeyaEposta.trim().isEmpty() || sifre == null || sifre.isEmpty()) {
+            hataLabel.setText("Lütfen kullanıcı adı/e-posta ve şifre girin!");
             return;
         }
 
-        Kullanici girisYapan = kullaniciSistemi.girisYap(kAdi, sifre);
+        Kullanici girisYapan = kullaniciSistemi.girisYap(kAdiVeyaEposta, sifre);
 
         if (girisYapan != null) {
             Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
@@ -98,24 +90,55 @@ public class LoginController {
     }
 
     @FXML
-    private void kayitOl(ActionEvent event) throws IOException {
+    private void kayitOl(ActionEvent event) {
         String kAdi = kullaniciAdiField.getText();
+        String eposta = Eposta.getText();
+        String telefon = (telefonField != null) ? telefonField.getText() : "05000000000";
         String sifre = sifreField.getText();
+        String sifreTekrar = sifreTekrariField.getText();
 
-        if (kAdi == null || kAdi.trim().isEmpty() || sifre == null || sifre.isEmpty()) {
-            hataLabel.setText("Lütfen kullanıcı adı ve şifre girin!");
+        if (!sifre.equals(sifreTekrar)) {
+            hataLabel.setText("Şifreler birbiriyle eşleşmiyor!");
             return;
         }
 
-        Kullanici girisYapan = kullaniciSistemi.girisYap(kAdi, sifre);
+        String uretilenKod = kullaniciSistemi.kayitKoduOlustur(kAdi, sifre, eposta, telefon);
 
-        if (girisYapan != null) {
-            Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(anaEkran));
-            stage.show();
-        } else {
-            hataLabel.setText("Hatalı kullanıcı adı veya şifre!");
+        if (uretilenKod == null) {
+            hataLabel.setText(kullaniciSistemi.getSonHataMesaji());
+            return;
         }
+
+        hataLabel.setText("");
+        
+        Alert bilgi = new Alert(Alert.AlertType.INFORMATION);
+        bilgi.setTitle("Doğrulama Kodu");
+        bilgi.setHeaderText("Kayıt işlemini tamamlamak için kodu girin");
+        bilgi.setContentText("Doğrulama Kodunuz: " + uretilenKod);
+        bilgi.showAndWait();
+    }
+
+    @FXML
+    private void koduDogrulaVeTamamla(ActionEvent event) throws IOException {
+        String girilenKod = dogrulamaKoduField.getText();
+        String hata = kullaniciSistemi.kayitKoduDogrulaVeTamamla(girilenKod);
+
+        if (hata != null) {
+            hataLabel.setText(hata);
+            return;
+        }
+
+        kullaniciSistemi.girisYap(kullaniciAdiField.getText(), sifreField.getText());
+        
+        Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
+        Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        stage.setScene(new Scene(anaEkran));
+        stage.show();
+    }
+
+    private void ekranDegistir(String fxmlYolu) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlYolu));
+        Parent root = loader.load();
+        kullaniciAdiField.getScene().setRoot(root);
     }
 }

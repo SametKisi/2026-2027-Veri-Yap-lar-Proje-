@@ -3,6 +3,7 @@ package frontend.src.controllers;
 import backend.model.Kullanici;
 import backend.model.Otel;
 import backend.service.OtelSistemi;
+import backend.service.SistemContext;
 import javafx.animation.ScaleTransition;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -42,7 +43,8 @@ import javafx.util.Duration;
 
 public class MainController {
 
-    public static OtelSistemi otelSistemi = new OtelSistemi();
+    private final SistemContext context = SistemContext.getInstance();
+    private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
     @FXML
     private BorderPane anaBorderPane;
@@ -78,6 +80,19 @@ public class MainController {
 
     @FXML
     private ComboBox<String> cmbFiltreKisi;
+
+    @FXML 
+    private StackPane otelEkleModal;
+    @FXML 
+    private TextField txtYeniOtelAd;
+    @FXML 
+    private TextField txtYeniOtelSehir;
+    @FXML 
+    private TextField txtYeniOtelFiyat;
+    @FXML 
+    private TextField txtYeniOtelOda;
+    @FXML
+    private Label lblOtelEkleHata;
 
     private Node anaListeGorunumu;
 
@@ -145,7 +160,7 @@ public class MainController {
     }
 
     private void kullaniciDurumunuGuncelle() {
-        Kullanici aktif = LoginController.kullaniciSistemi.getAktifKullanici();
+        Kullanici aktif = context.getAktifKullanici();
 
         if (aktif == null) {
             lblKullaniciAdi.setText("Misafir");
@@ -155,10 +170,10 @@ public class MainController {
             btnOtelEkle.setManaged(false);
         } else {
             lblKullaniciAdi.setText(aktif.getKullaniciAdi());
-            lblKullaniciRol.setText(aktif.adminMi() ? "Yönetici (Admin)" : "Müşteri");
+            boolean admin = context.adminOturumuAcikMi();
+            lblKullaniciRol.setText(admin ? "Yönetici (Admin)" : "Müşteri");
             btnOturumIslem.setText("Çıkış Yap");
 
-            boolean admin = aktif.adminMi();
             btnOtelEkle.setVisible(admin);
             btnOtelEkle.setManaged(admin);
         }
@@ -266,6 +281,8 @@ public class MainController {
 
     private void detayAc(Otel secilenOtel) {
         try {
+            context.setSeciliOtel(secilenOtel);
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/OtelDetay.fxml"));
             Parent detayRoot = loader.load();
 
@@ -317,15 +334,65 @@ public class MainController {
     public void loginPage() {
         try {
             dropdown.setVisible(false);
-            if (LoginController.kullaniciSistemi.getAktifKullanici() != null) {
-                LoginController.kullaniciSistemi.cikisYap();
-            }
+            context.oturumuKapat();
+
             FXMLLoader loader = new FXMLLoader(getClass().getResource("../view/LoginPage.fxml"));
             Parent loginRoot = loader.load();
 
             anaBorderPane.getScene().setRoot(loginRoot);
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void otelEkleAc() {
+        if (!context.adminOturumuAcikMi()) return;
+        txtYeniOtelAd.clear();
+        txtYeniOtelSehir.clear();
+        txtYeniOtelFiyat.clear();
+        txtYeniOtelOda.clear();
+        lblOtelEkleHata.setText("");
+        otelEkleModal.setVisible(true);
+    }
+
+    @FXML
+    private void otelEkleKapat() {
+        otelEkleModal.setVisible(false);
+    }
+
+    @FXML
+    private void otelKaydet() {
+        if (!context.adminOturumuAcikMi()) return;
+
+        String ad = txtYeniOtelAd.getText().trim();
+        String sehir = txtYeniOtelSehir.getText().trim();
+        String fiyatStr = txtYeniOtelFiyat.getText().trim();
+        String odaStr = txtYeniOtelOda.getText().trim();
+
+        if (ad.isEmpty() || sehir.isEmpty() || fiyatStr.isEmpty() || odaStr.isEmpty()) {
+            lblOtelEkleHata.setText("Lütfen tüm alanları doldurun!");
+            return;
+        }
+
+        try {
+            double fiyat = Double.parseDouble(fiyatStr);
+            int odaSayisi = Integer.parseInt(odaStr);
+
+            if (fiyat <= 0 || odaSayisi <= 0) {
+                lblOtelEkleHata.setText("Fiyat ve oda sayısı 0'dan büyük olmalıdır!");
+                return;
+            }
+
+            Otel eklenen = otelSistemi.otelEkle(ad, sehir, fiyat, odaSayisi);
+            if (eklenen != null) {
+                otelEkleModal.setVisible(false);
+                otelleriEkranaBas(otelSistemi.otelleriGetir());
+            } else {
+                lblOtelEkleHata.setText("Otel eklenemedi (bilgileri kontrol edin).");
+            }
+        } catch (NumberFormatException e) {
+            lblOtelEkleHata.setText("Fiyat ve oda sayısı geçerli bir sayı olmalıdır!");
         }
     }
 

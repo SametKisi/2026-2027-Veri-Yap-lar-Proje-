@@ -20,7 +20,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<StackPane prefHeight="700.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.MainController">
+<StackPane prefHeight="700.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/25.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.MainController">
    <children>
       <BorderPane fx:id="anaBorderPane" prefHeight="700.0" prefWidth="1280.0" style="-fx-background-color: #16181f;">
          <top>
@@ -28,17 +28,14 @@
                <children>
                   <HBox alignment="CENTER_LEFT" prefHeight="85.0" prefWidth="200.0" spacing="15.0" style="-fx-background-color: transparent;">
                      <children>
-                        <Label cache="true" cacheHint="SPEED" layoutX="35.0" layoutY="41.0" text="🏫" textFill="WHITE">
-                           <font>
-                              <Font name="Apple Symbols" size="38.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
+                        <ImageView fitHeight="46.0" fitWidth="47.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../assets/logo.png" />
+                           </image>
                            <effect>
-                              <ColorAdjust saturation="-1.0" />
+                              <ColorAdjust brightness="1.0" />
                            </effect>
-                        </Label>
+                        </ImageView>
                         <Label text="Otel Rezervasyon Sistemi" textFill="WHITE">
                            <font>
                               <Font name="Arial Bold" size="20.0" />
@@ -48,7 +45,7 @@
                            </cursor>
                         </Label>
                         <Region prefHeight="200.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnOtelEkle" mnemonicParsing="false" prefWidth="130.0" style="-fx-background-color: #0ea5e9; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="Otel ekle" visible="false">
+                        <Button fx:id="btnOtelEkle" mnemonicParsing="false" onAction="#otelEkleAc" prefWidth="130.0" style="-fx-background-color: #0ea5e9; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="Otel ekle" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
@@ -81,9 +78,6 @@
                                     <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Konum veya Otel" />
                                     <TextField fx:id="txtSehir" promptText="Nereye gidiyorsunuz?" style="-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 2px 0 0 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b;" />
                                  </children>
-                                 <opaqueInsets>
-                                    <Insets />
-                                 </opaqueInsets>
                                  <padding>
                                     <Insets bottom="2.0" left="4.0" right="14.0" top="2.0" />
                                  </padding>
@@ -100,7 +94,7 @@
                               <VBox alignment="CENTER_LEFT" prefWidth="190.0" spacing="2.0" style="-fx-padding: 2px 14px 2px 14px;">
                                  <children>
                                     <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8;" text="Misafir Sayısı" />
-                                    <ComboBox fx:id="cmbFiltreKisi" prefWidth="170.0" promptText="Kişi seçin" style="-fx-border-width: 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-color: transparant;" />
+                                    <ComboBox fx:id="cmbFiltreKisi" prefWidth="170.0" promptText="Kişi seçin" style="-fx-border-width: 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-color: transparent;" />
                                  </children>
                               </VBox>
                               <Button fx:id="btnFiltrele" mnemonicParsing="false" onAction="#filtreleTiklandi" prefHeight="46.0" prefWidth="115.0" style="-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Filtrele">
@@ -127,6 +121,8 @@
             </ScrollPane>
          </center>
       </BorderPane>
+
+      <!-- Profil Dropdown -->
       <AnchorPane managed="true" pickOnBounds="false" StackPane.alignment="TOP_RIGHT">
          <children>
             <VBox fx:id="dropdown" alignment="CENTER" layoutX="1042.0" layoutY="67.0" prefHeight="150.0" prefWidth="215.0" spacing="5.0" style="-fx-background-color: #16181f; -fx-border-color: #323949; -fx-border-width: 2px; -fx-border-radius: 12px; -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.35), 12, 0, 0, 4);" visible="false" AnchorPane.leftAnchor="1042.0" AnchorPane.rightAnchor="23.0">
@@ -142,5 +138,78 @@
             </VBox>
          </children>
       </AnchorPane>
+
+      <!-- Otel Ekle Modal Katmanı -->
+      <StackPane fx:id="otelEkleModal" style="-fx-background-color: rgba(11, 18, 28, 0.78);" visible="false" StackPane.alignment="CENTER">
+         <children>
+            <VBox alignment="CENTER" maxHeight="480.0" maxWidth="540.0" prefWidth="540.0" spacing="16.0" style="-fx-background-color: #16181f; -fx-background-radius: 20; -fx-border-color: #2d3240; -fx-border-width: 1.5; -fx-border-radius: 20; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.65), 30, 0, 0, 12);">
+               <padding>
+                  <Insets bottom="30.0" left="35.0" right="35.0" top="25.0" />
+               </padding>
+               <children>
+                  <Label style="-fx-text-fill: white; -fx-font-weight: bold;" text="Yeni Otel Ekle">
+                     <font>
+                        <Font size="22.0" />
+                     </font>
+                  </Label>
+                  <HBox alignment="CENTER" spacing="12.0">
+                     <children>
+                        <Label minWidth="-Infinity" prefWidth="110.0" style="-fx-text-fill: #e2e8f0;" text="Otel Adı :">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                        <TextField fx:id="txtYeniOtelAd" maxWidth="-Infinity" minHeight="40.0" prefHeight="42.0" prefWidth="295.0" promptText="Otel Adı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-font-size: 14px; -fx-padding: 10;" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" spacing="12.0">
+                     <children>
+                        <Label minWidth="-Infinity" prefWidth="110.0" style="-fx-text-fill: #e2e8f0;" text="Şehir :">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                        <TextField fx:id="txtYeniOtelSehir" maxWidth="-Infinity" minHeight="40.0" prefHeight="42.0" prefWidth="295.0" promptText="Şehir" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-font-size: 14px; -fx-padding: 10;" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" spacing="12.0">
+                     <children>
+                        <Label minWidth="-Infinity" prefWidth="110.0" style="-fx-text-fill: #e2e8f0;" text="Gecelik Fiyat :">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                        <TextField fx:id="txtYeniOtelFiyat" maxWidth="-Infinity" minHeight="40.0" prefHeight="42.0" prefWidth="295.0" promptText="Gecelik Fiyat (Örn: 750)" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-font-size: 14px; -fx-padding: 10;" />
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" spacing="12.0">
+                     <children>
+                        <Label minWidth="-Infinity" prefWidth="110.0" style="-fx-text-fill: #e2e8f0;" text="Oda Sayısı :">
+                           <font>
+                              <Font size="14.0" />
+                           </font>
+                        </Label>
+                        <TextField fx:id="txtYeniOtelOda" maxWidth="-Infinity" minHeight="40.0" prefHeight="42.0" prefWidth="295.0" promptText="Toplam Oda Sayısı (Örn: 20)" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-font-size: 14px; -fx-padding: 10;" />
+                     </children>
+                  </HBox>
+                  <Label fx:id="lblOtelEkleHata" style="-fx-text-fill: #ef4444; -fx-font-size: 12px;" text="" />
+                  <HBox alignment="CENTER" spacing="15.0">
+                     <children>
+                        <Button fx:id="btnOtelIptal" mnemonicParsing="false" onAction="#otelEkleKapat" prefHeight="44.0" prefWidth="125.0" style="-fx-background-color: #3f1d24; -fx-border-color: #7f1d1d; -fx-text-fill: #fca5a5; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px; -fx-border-radius: 8px;" text="İptal Et">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <Button fx:id="btnOtelKaydet" mnemonicParsing="false" onAction="#otelKaydet" prefHeight="44.0" prefWidth="125.0" style="-fx-background-color: #4f46e5; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Otel Ekle">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children>
+      </StackPane>
    </children>
 </StackPane>

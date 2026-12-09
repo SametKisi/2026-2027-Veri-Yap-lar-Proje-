@@ -16,31 +16,50 @@
    
    <children>
       <Pane prefHeight="200.0" prefWidth="200.0" />
-      <VBox alignment="CENTER" maxHeight="420.0" maxWidth="458.0" prefHeight="420.0" prefWidth="458.0" spacing="18.0" style="-fx-background-color: rgba(24, 25, 29, 0.85); -fx-background-radius: 16; -fx-border-color: rgba(255, 255, 255, 0.1); -fx-border-radius: 16; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 25, 0, 0, 10);">
+      <VBox alignment="CENTER" maxHeight="520.0" maxWidth="458.0" prefWidth="458.0" spacing="14.0" style="-fx-background-color: rgba(24, 25, 29, 0.85); -fx-background-radius: 16; -fx-border-color: rgba(255, 255, 255, 0.1); -fx-border-radius: 16; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 25, 0, 0, 10);">
          <padding>
-            <Insets bottom="35.0" left="35.0" right="35.0" top="35.0" />
+            <Insets bottom="30.0" left="35.0" right="35.0" top="30.0" />
          </padding>
          <children>
             <Label style="-fx-text-fill: white; -fx-font-size: 26; -fx-font-weight: bold;" text="Kayıt Ol" />
             <Label style="-fx-text-fill: #9ca3af; -fx-font-size: 13px;" text="Devam etmek için bilgilerinizi girin" />
-            <HBox prefHeight="48.0" prefWidth="386.0" spacing="12.0">
-               <children>
-                  <TextField fx:id="kullaniciAdiField" promptText="Kullanıcı Adı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
-                  <TextField fx:id="kullaniciAdiField1" layoutX="10.0" layoutY="10.0" promptText="E-posta" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
-               </children>
-            </HBox>
+            
             <HBox prefHeight="45.0" prefWidth="386.0" spacing="12.0">
                <children>
-                  <PasswordField fx:id="sifreField" promptText="Şifre" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
-                  <PasswordField fx:id="sifreField1" layoutX="10.0" layoutY="10.0" promptText="Şifre Tekrarı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
+                  <TextField fx:id="kullaniciAdiField" promptText="Kullanıcı Adı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" />
+                  <TextField fx:id="Eposta" promptText="E-posta" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" />
                </children>
             </HBox>
-            <Label fx:id="hataLabel" style="-fx-text-fill: #ef4444; -fx-font-size: 12px;" text="" />
-            <Button fx:id="girisBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#girisYap" prefWidth="386.0" style="-fx-background-color: #0ea5e9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-font-size: 14px; -fx-padding: 12;" text="Kayıt Ol">
+
+            <TextField fx:id="telefonField" maxWidth="1.7976931348623157E308" promptText="Telefon Numarası (05XX...)" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
+
+            <HBox prefHeight="45.0" prefWidth="386.0" spacing="12.0">
+               <children>
+                  <PasswordField fx:id="sifreField" promptText="Şifre" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" />
+                  <PasswordField fx:id="sifreTekrariField" promptText="Şifre Tekrarı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" />
+               </children>
+            </HBox>
+
+            <Label fx:id="hataLabel" style="-fx-text-fill: #ef4444; -fx-font-size: 12px;" text="" wrapText="true" />
+
+            <Button fx:id="kayitBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#kayitOl" prefWidth="386.0" style="-fx-background-color: #0ea5e9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-font-size: 14px; -fx-padding: 12;" text="Doğrulama Kodu Gönder">
                <cursor>
                   <Cursor fx:constant="HAND" />
-               </cursor></Button>
-            <Hyperlink onAction="#loginPage" prefWidth="137.0" style="-fx-text-fill: #9ca3af;" text="Zaten Hesabınız Var mı?" underline="true" />
+               </cursor>
+            </Button>
+
+            <HBox prefHeight="45.0" prefWidth="386.0" spacing="10.0">
+               <children>
+                  <TextField fx:id="dogrulamaKoduField" promptText="6 Haneli Kod" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" HBox.hgrow="ALWAYS" />
+                  <Button mnemonicParsing="false" onAction="#koduDogrulaVeTamamla" style="-fx-background-color: #0ea5e9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-font-size: 13px; -fx-padding: 12 16 12 16;" text="Kaydı Tamamla">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
+               </children>
+            </HBox>
+
+            <Hyperlink onAction="#loginPage" style="-fx-text-fill: #9ca3af;" text="Zaten Hesabınız Var mı?" underline="true" />
          </children>
       </VBox>
    </children>

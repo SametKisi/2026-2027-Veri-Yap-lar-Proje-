@@ -1,7 +1,10 @@
 package frontend.src.controllers;
 
+import backend.model.Kullanici;
 import backend.model.Otel;
 import backend.model.Rezervasyon;
+import backend.service.OtelSistemi;
+import backend.service.SistemContext;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -14,6 +17,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 
 public class DetayController {
+
+    private final SistemContext context = SistemContext.getInstance();
+    private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
     @FXML
     private Label lblDetayOtelAdi;
@@ -63,6 +69,7 @@ public class DetayController {
 
     public void otelYukle(Otel otel) {
         this.seciliOtelId = otel.getId();
+        context.setSeciliOtel(otel);
         lblDetayOtelAdi.setText(otel.getAd());
         lblDetayAciklama.setText("Şehir: " + otel.getSehir() + " | Mevcut Boş Oda: " + otel.getBosOdaSayisi());
         lblDetayFiyat.setText(String.format("%.0f ₺ / Gece", otel.getFiyat()));
@@ -76,6 +83,16 @@ public class DetayController {
     public void initialize() {
         hoverEffect(rezervasyonBtn,  "#0ea5e9", "#0e4ce9", 5);
         hoverEffect(backToMainBtn,  "#0ea5e9", "#0e4ce9", 5);
+
+        Kullanici aktif = context.getAktifKullanici();
+        if (aktif != null) {
+            if (txtMusteriAdi != null && (txtMusteriAdi.getText() == null || txtMusteriAdi.getText().isEmpty())) {
+                txtMusteriAdi.setText(aktif.getKullaniciAdi());
+            }
+            if (txtTelefon != null && aktif.getTelefon() != null && !aktif.getTelefon().isEmpty()) {
+                txtTelefon.setText(aktif.getTelefon());
+            }
+        }
     }
 
     @FXML
@@ -93,10 +110,10 @@ public class DetayController {
             }
         }
 
-        Rezervasyon sonuc = MainController.otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, tarih);
+        Rezervasyon sonuc = otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, tarih);
 
         if (sonuc != null) {
-            Otel guncelOtel = MainController.otelSistemi.otelBul(seciliOtelId);
+            Otel guncelOtel = otelSistemi.otelBul(seciliOtelId);
             if (guncelOtel != null) {
                 otelYukle(guncelOtel);
             }
@@ -126,8 +143,9 @@ public class DetayController {
     @FXML
     private void kapat() {
         if (anaBorderPane != null && oncekiEkran != null) {
+            context.setSeciliOtel(null);
             if (mainController != null) {
-                mainController.otelleriEkranaBas(MainController.otelSistemi.otelleriGetir());
+                mainController.otelleriEkranaBas(otelSistemi.otelleriGetir());
             }
             anaBorderPane.setCenter(oncekiEkran);
         }

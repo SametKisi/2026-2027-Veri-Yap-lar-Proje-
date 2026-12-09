@@ -1,2 +1,2 @@
-admin;1234;admin
-samet;1234;musteri
+admin;1234;admin;;
+ali2;Sam23122;musteri;ali@gmail.com;05555555555
