@@ -8,34 +8,39 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<StackPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #141414;" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.LoginController">
-   
+<StackPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #16181f;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.LoginController">
    <children>
-      <Pane prefHeight="200.0" prefWidth="200.0" />
-      <VBox alignment="CENTER" maxHeight="420.0" maxWidth="360.0" spacing="18.0" style="-fx-background-color: rgba(24, 25, 29, 0.85); -fx-background-radius: 16; -fx-border-color: rgba(255, 255, 255, 0.1); -fx-border-radius: 16; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 25, 0, 0, 10);">
+      <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="410.0" prefWidth="410.0" spacing="16.0" style="-fx-background-color: #1e232e; -fx-background-radius: 16; -fx-border-color: #323949; -fx-border-radius: 16; -fx-border-width: 1;">
          <padding>
-            <Insets bottom="35.0" left="35.0" right="35.0" top="35.0" />
+            <Insets bottom="32.0" left="34.0" right="34.0" top="32.0" />
          </padding>
          <children>
-            <Label style="-fx-text-fill: white; -fx-font-size: 26; -fx-font-weight: bold;" text="Giriş Yap" />
-            <Label style="-fx-text-fill: #9ca3af; -fx-font-size: 13px;" text="Devam etmek için bilgilerinizi girin" />
-            <TextField fx:id="kullaniciAdiField" promptText="Kullanıcı Adı" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
-            <PasswordField fx:id="sifreField" promptText="Şifre" style="-fx-background-color: #1f2026; -fx-text-fill: white; -fx-prompt-text-fill: #6b7280; -fx-background-radius: 8; -fx-border-color: #374151; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
-            <Label fx:id="hataLabel" style="-fx-text-fill: #ef4444; -fx-font-size: 12px;" text="" />
+            <Label style="-fx-text-fill: #f8fafc; -fx-font-size: 26px; -fx-font-weight: bold;" text="Giriş Yap" />
+            <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 13px;" text="Devam etmek için bilgilerinizi girin" />
+            <TextField fx:id="kullaniciAdiField" onAction="#girisYap" promptText="Kullanıcı Adı veya E-posta" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-background-radius: 8; -fx-border-color: #334155; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
+            <PasswordField fx:id="sifreField" onAction="#girisYap" promptText="Şifre" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-background-radius: 8; -fx-border-color: #334155; -fx-border-radius: 8; -fx-padding: 12; -fx-font-size: 14px;" />
+            <Label fx:id="hataLabel" maxWidth="1.7976931348623157E308" style="-fx-text-fill: #f87171; -fx-font-size: 12px; -fx-font-weight: bold;" text="" wrapText="true" />
             <Button fx:id="girisBtn" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#girisYap" style="-fx-background-color: #0ea5e9; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-font-size: 14px; -fx-padding: 12;" text="Oturum Aç">
                <cursor>
                   <Cursor fx:constant="HAND" />
-               </cursor></Button>
-            <HBox prefHeight="100.0" prefWidth="200.0" spacing="12.0">
+               </cursor>
+            </Button>
+            <HBox alignment="CENTER" spacing="10.0">
+               <VBox.margin>
+                  <Insets top="4.0" />
+               </VBox.margin>
                <children>
-                  <Hyperlink onAction="#loginGuest" prefHeight="21.0" prefWidth="128.0" style="-fx-text-fill: #9ca3af;" text="Misafir olarak giriş yap" underline="true" />
-                  <Region prefHeight="57.0" prefWidth="15.0" />
-                  <Label onMouseClicked="#registerPage" prefHeight="22.0" prefWidth="117.0" style="-fx-text-fill: #0ea5e9; -fx-font-size: 15px;" text="Hesabınız yok mu?">
+                  <Hyperlink minWidth="-Infinity" onAction="#loginGuest" style="-fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-padding: 0;" text="Misafir olarak giriş yap" underline="true">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Hyperlink>
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label minWidth="-Infinity" onMouseClicked="#registerPage" style="-fx-text-fill: #38bdf8; -fx-font-size: 13px; -fx-font-weight: bold;" text="Hesabınız yok mu?">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>

@@ -1,7 +1,11 @@
 package frontend.src.controllers;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
 
 import backend.model.Islem;
@@ -15,6 +19,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -27,8 +32,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.effect.BlurType;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -47,6 +50,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.stage.FileChooser;
 import javafx.util.Duration;
 
 public class MainController {
@@ -59,13 +63,16 @@ public class MainController {
     private static final String REZ_FILTRE_ONAYLI = "ONAYLANDI";
     private static final String REZ_FILTRE_SIRADA = "SIRADA";
 
+    private static final double KART_GENISLIK = 280.0;
+    private static final double KART_RESIM_YUKSEKLIK = 165.0;
+
     private final SistemContext context = SistemContext.getInstance();
     private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
     @FXML private BorderPane anaBorderPane;
     @FXML private FlowPane odaKartlariPane;
     @FXML private VBox dropdown;
-    @FXML private ImageView btnProfil;
+    @FXML private StackPane btnProfil;
     @FXML private Button btnRezervasyonlar;
     @FXML private Button btnIslemGecmisi;
     @FXML private Button btnGeriAl;
@@ -128,15 +135,21 @@ public class MainController {
         hoverEffect(btnFiltrele, "#1d4ed8", "#2563eb", 8);
         hoverEffect(btnSifirla, "#334155", "#475569", 8);
 
+        if (btnProfil != null) {
+            String profilNormal = "-fx-background-color: #1e293b; -fx-background-radius: 50; -fx-border-color: #475569; -fx-border-radius: 50; -fx-border-width: 1.5;";
+            String profilHover = "-fx-background-color: #273549; -fx-background-radius: 50; -fx-border-color: #38bdf8; -fx-border-radius: 50; -fx-border-width: 1.5;";
+            btnProfil.setOnMouseEntered(e -> btnProfil.setStyle(profilHover));
+            btnProfil.setOnMouseExited(e -> btnProfil.setStyle(profilNormal));
+        }
+
         try {
             InputStream is = getClass().getResourceAsStream("../assets/otel.png");
             if (is != null) {
-                varsayilanOtelGorseli = new Image(is, 280, 160, false, true);
+                varsayilanOtelGorseli = new Image(is, 560, 0, true, true);
             }
         } catch (Exception ignored) {
         }
 
-        // Otel modal ComboBox ayarları
         cmbYeniOtelTur.getItems().setAll("Otel", "Butik Otel", "Tatil Köyü", "Apart", "Dağ Evi", "Pansiyon");
         cmbYeniOtelTur.setValue("Otel");
         koyuComboStilUygula(cmbYeniOtelTur, "Otel");
@@ -157,7 +170,7 @@ public class MainController {
                     if (!dropdown.isVisible()) return;
 
                     Node tiklanan = event.getPickResult().getIntersectedNode();
-                    boolean ikonTiklandi = tiklanan == btnProfil;
+                    boolean ikonTiklandi = tiklanan != null && (tiklanan == btnProfil || isDescendant(btnProfil, tiklanan));
                     boolean menuIciTiklandi = tiklanan != null && (tiklanan == dropdown || isDescendant(dropdown, tiklanan));
 
                     if (!ikonTiklandi && !menuIciTiklandi) {
@@ -171,6 +184,24 @@ public class MainController {
         otelleriEkranaBas(tumOteller);
         sonucBilgisiGuncelle(tumOteller.length, false, SIRA_VARSAYILAN);
         geriAlButonunuGuncelle();
+    }
+
+    public static String puanRozetStili(double puan, double fontPx, String paddingCss) {
+        String arkaplan;
+        String yaziRengi;
+        if (puan > 8.5) {
+            arkaplan = "#16a34a"; // Yeşil (8.6 - 10.0)
+            yaziRengi = "#ffffff";
+        } else if (puan > 7.0) {
+            arkaplan = "#eab308"; // Sarı (7.1 - 8.5)
+            yaziRengi = "#0f172a";
+        } else {
+            arkaplan = "#dc2626"; // Kırmızı (7.0 ve altı)
+            yaziRengi = "#ffffff";
+        }
+        return "-fx-background-color: " + arkaplan + "; -fx-text-fill: " + yaziRengi
+                + "; -fx-font-size: " + fontPx + "px; -fx-font-weight: bold; -fx-padding: "
+                + paddingCss + "; -fx-background-radius: 6px;";
     }
 
     private void koyuComboStilUygula(ComboBox<String> combo, String varsayilanMetin) {
@@ -305,7 +336,6 @@ public class MainController {
 
         lblYiginOzet.setText("Yığında toplam " + gecmis.length + " işlem var • En üstteki (TOP) işlem ilk geri alınır");
 
-        // Tepe elemanı her zaman listenin en üstünde göster
         boolean tersGez = gecmis.length > 1 && gecmis[gecmis.length - 1] == tepe;
         int sira = 1;
         if (tersGez) {
@@ -556,7 +586,7 @@ public class MainController {
                 + "  |  Tel: " + telMetin
                 + "  |  " + r.getOda()
                 + " (" + r.getKisiSayisi() + " kişi)"
-                + "  |  Giriş: " + tarihMetin);
+                + "  |  Tarih: " + tarihMetin);
         lblAlt.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
         lblAlt.setWrapText(true);
 
@@ -798,46 +828,96 @@ public class MainController {
             };
             for (File f : adayDosyalar) {
                 if (f.exists() && f.isFile()) {
-                    return new Image(f.toURI().toString(), 280, 160, false, true, true);
+                    return new Image(f.toURI().toString(), KART_GENISLIK * 2, 0, true, true, true);
                 }
             }
         }
         return varsayilanOtelGorseli;
     }
 
+    private void orantiliKirpVeBagla(ImageView imageView, Image img, double hedefW, double hedefH) {
+        imageView.setFitWidth(hedefW);
+        imageView.setFitHeight(hedefH);
+        imageView.setPreserveRatio(false);
+        imageView.setSmooth(true);
+
+        if (img == null) return;
+        imageView.setImage(img);
+
+        Runnable uygula = () -> {
+            if (img.isError()) {
+                if (varsayilanOtelGorseli != null) {
+                    imageView.setImage(varsayilanOtelGorseli);
+                    viewportUygula(imageView, varsayilanOtelGorseli, hedefW, hedefH);
+                }
+                return;
+            }
+            viewportUygula(imageView, img, hedefW, hedefH);
+        };
+
+        if (img.getWidth() > 0 && img.getHeight() > 0) {
+            uygula.run();
+        } else {
+            img.progressProperty().addListener((obs, eski, yeni) -> {
+                if (yeni.doubleValue() >= 1.0) {
+                    uygula.run();
+                }
+            });
+            img.errorProperty().addListener((obs, eski, hatali) -> {
+                if (hatali) {
+                    uygula.run();
+                }
+            });
+        }
+    }
+
+    private void viewportUygula(ImageView imageView, Image img, double hedefW, double hedefH) {
+        double w = img.getWidth();
+        double h = img.getHeight();
+        if (w <= 0 || h <= 0) return;
+
+        double hedefOran = hedefW / hedefH;
+        double resimOran = w / h;
+
+        if (resimOran > hedefOran) {
+            double kirpW = h * hedefOran;
+            double x = (w - kirpW) / 2.0;
+            imageView.setViewport(new Rectangle2D(x, 0, kirpW, h));
+        } else {
+            double kirpH = w / hedefOran;
+            double y = (h - kirpH) / 2.0;
+            imageView.setViewport(new Rectangle2D(0, y, w, kirpH));
+        }
+    }
+
     private VBox otelKartiOlustur(Otel otel) {
         VBox kart = new VBox(8);
-        kart.setPrefWidth(280);
+        kart.setPrefWidth(KART_GENISLIK);
         kart.setStyle("-fx-background-color: #1e293b; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;");
 
         StackPane resimKutu = new StackPane();
-        resimKutu.setPrefSize(280, 160);
-        resimKutu.setMinSize(280, 160);
-        resimKutu.setMaxSize(280, 160);
+        resimKutu.setPrefSize(KART_GENISLIK, KART_RESIM_YUKSEKLIK);
+        resimKutu.setMinSize(KART_GENISLIK, KART_RESIM_YUKSEKLIK);
+        resimKutu.setMaxSize(KART_GENISLIK, KART_RESIM_YUKSEKLIK);
         resimKutu.setCursor(Cursor.HAND);
 
         ImageView imageView = new ImageView();
         Image img = kartGorseliYukle(otel.getGorsel());
-        if (img != null) {
-            imageView.setImage(img);
-        }
-        imageView.setFitWidth(280);
-        imageView.setFitHeight(160);
-        imageView.setPreserveRatio(false);
+        orantiliKirpVeBagla(imageView, img, KART_GENISLIK, KART_RESIM_YUKSEKLIK);
 
-        Rectangle clip = new Rectangle(280, 160);
-        clip.setArcWidth(24);
-        clip.setArcHeight(24);
+        Rectangle clip = new Rectangle(KART_GENISLIK, KART_RESIM_YUKSEKLIK);
+        clip.setArcWidth(22);
+        clip.setArcHeight(22);
         resimKutu.setClip(clip);
 
         String tur = (otel.getKonaklamaTuru() != null && !otel.getKonaklamaTuru().isEmpty()) ? otel.getKonaklamaTuru() : "Otel";
         Label lblTur = new Label(tur);
-        lblTur.setStyle("-fx-background-color: rgba(15, 23, 42, 0.82); -fx-text-fill: #e2e8f0; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3px 8px; -fx-background-radius: 6px;");
+        lblTur.setStyle("-fx-background-color: rgba(15, 23, 42, 0.85); -fx-text-fill: #f1f5f9; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 3px 8px; -fx-background-radius: 6px;");
         StackPane.setAlignment(lblTur, Pos.TOP_LEFT);
         StackPane.setMargin(lblTur, new Insets(8, 0, 0, 8));
 
         Label lblPuan = new Label(String.format("%.1f", otel.getPuan()));
-        lblPuan.setStyle("-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 3px 8px; -fx-background-radius: 6px;");
+        lblPuan.setStyle(puanRozetStili(otel.getPuan(), 12, "3px 8px"));
         StackPane.setAlignment(lblPuan, Pos.TOP_RIGHT);
         StackPane.setMargin(lblPuan, new Insets(8, 8, 0, 0));
 
@@ -848,7 +928,7 @@ public class MainController {
         bilgiKutusu.setPadding(new Insets(2, 12, 0, 12));
 
         Label lblAd = new Label(otel.getAd());
-        lblAd.setMaxWidth(256);
+        lblAd.setMaxWidth(KART_GENISLIK - 24);
         lblAd.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: 14px; -fx-font-weight: bold;");
 
         HBox konumSatiri = new HBox(6);
@@ -862,7 +942,7 @@ public class MainController {
 
         int yildizSayisi = Math.max(1, Math.min(5, otel.getYildiz()));
         Label lblYildiz = new Label("★".repeat(yildizSayisi));
-        lblYildiz.setStyle("-fx-text-fill: #facc15; -fx-font-size: 12px;");
+        lblYildiz.setStyle("-fx-text-fill: #facc15; -fx-font-size: 13px;");
         konumSatiri.getChildren().addAll(lblKonum, rKonum, lblYildiz);
 
         HBox durumSatiri = new HBox(8);
@@ -903,7 +983,6 @@ public class MainController {
         altSatir.getChildren().addAll(lblFiyat, bosluk, btnDetay);
         kart.getChildren().addAll(resimKutu, bilgiKutusu, altSatir);
 
-        // Admin oturumu açıksa kart altına Düzenle & Sil satırı ekle
         if (context.adminOturumuAcikMi()) {
             HBox adminSatir = new HBox(8);
             adminSatir.setAlignment(Pos.CENTER_RIGHT);
@@ -964,33 +1043,33 @@ public class MainController {
 
     private void kartHoverEkle(VBox kart, Node gorsel) {
         Border normalBorder = new Border(new BorderStroke(Color.web("#2d3240"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
-        Border hoverBorder = new Border(new BorderStroke(Color.web("#0ea5e9"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
+        Border hoverBorder = new Border(new BorderStroke(Color.web("#38bdf8"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
 
-        DropShadow normalShadow = new DropShadow(BlurType.THREE_PASS_BOX, Color.rgb(0, 0, 0, 0.35), 10, 0, 0, 4);
-        DropShadow hoverShadow = new DropShadow(BlurType.THREE_PASS_BOX, Color.rgb(14, 165, 233, 0.25), 14, 0, 0, 5);
+        String normalBg = "-fx-background-color: #1e293b; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
+        String hoverBg = "-fx-background-color: #243247; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
 
-        ScaleTransition buyut = new ScaleTransition(Duration.millis(250), gorsel);
-        buyut.setToX(1.06);
-        buyut.setToY(1.06);
+        ScaleTransition buyut = new ScaleTransition(Duration.millis(220), gorsel);
+        buyut.setToX(1.05);
+        buyut.setToY(1.05);
 
-        ScaleTransition kucult = new ScaleTransition(Duration.millis(250), gorsel);
+        ScaleTransition kucult = new ScaleTransition(Duration.millis(220), gorsel);
         kucult.setToX(1.0);
         kucult.setToY(1.0);
 
         kart.setBorder(normalBorder);
-        kart.setEffect(normalShadow);
+        kart.setStyle(normalBg);
         kart.setCursor(Cursor.HAND);
 
         kart.setOnMouseEntered(e -> {
             kart.setBorder(hoverBorder);
-            kart.setEffect(hoverShadow);
+            kart.setStyle(hoverBg);
             kucult.stop();
             buyut.playFromStart();
         });
 
         kart.setOnMouseExited(e -> {
             kart.setBorder(normalBorder);
-            kart.setEffect(normalShadow);
+            kart.setStyle(normalBg);
             buyut.stop();
             kucult.playFromStart();
         });
@@ -1100,6 +1179,39 @@ public class MainController {
             bilgiGoster("Otel Silindi", silinen.getAd() + " silindi.\nİşlem LIFO yığınına kaydedildi (Geri Al ile kurtarılabilir).");
         } else {
             bilgiGoster("Silinemedi", "Otel silinemedi (aktif rezervasyonu olabilir).");
+        }
+    }
+
+    @FXML
+    private void gorselSec() {
+        if (!context.adminOturumuAcikMi()) return;
+
+        FileChooser secici = new FileChooser();
+        secici.setTitle("Otel Fotoğrafı Seç");
+        secici.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Görsel Dosyaları (*.jpg, *.jpeg, *.png)", "*.jpg", "*.jpeg", "*.png")
+        );
+
+        File secilen = secici.showOpenDialog(anaBorderPane.getScene().getWindow());
+        if (secilen == null) return;
+
+        try {
+            File hedefKlasor = new File("gorseller");
+            if (!hedefKlasor.exists()) {
+                hedefKlasor.mkdirs();
+            }
+
+            String hamAd = secilen.getName().replace(";", "_").replaceAll("\\s+", "_");
+            Path hedefYol = hedefKlasor.toPath().resolve(hamAd);
+
+            if (!secilen.toPath().toAbsolutePath().normalize().equals(hedefYol.toAbsolutePath().normalize())) {
+                Files.copy(secilen.toPath(), hedefYol, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            txtYeniOtelGorsel.setText(hamAd);
+            lblOtelEkleHata.setText("");
+        } catch (IOException e) {
+            lblOtelEkleHata.setText("Görsel kopyalanamadı: " + e.getMessage());
         }
     }
 
