@@ -1,10 +1,15 @@
 package frontend.src.controllers;
 
+import java.io.File;
+import java.io.InputStream;
+import java.time.LocalDate;
+
 import backend.model.Kullanici;
 import backend.model.Otel;
 import backend.model.Rezervasyon;
 import backend.service.OtelSistemi;
 import backend.service.SistemContext;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -13,42 +18,40 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.paint.Color;
 
 public class DetayController {
 
     private final SistemContext context = SistemContext.getInstance();
     private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
-    @FXML
-    private Label lblDetayOtelAdi;
+    @FXML private ImageView imgDetayOtel;
+    @FXML private Label lblDetayOtelAdi;
+    @FXML private Label lblYildiz;
+    @FXML private Label lblKonumVeTur;
+    @FXML private Label lblPuanVeYorum;
+    @FXML private Label lblBosOda;
+    @FXML private Label lblUcretsizIptal;
+    @FXML private Label lblDetayAciklama;
+    @FXML private FlowPane flowOzellikler;
+    @FXML private Label lblDetayFiyat;
 
-    @FXML
-    private Label lblDetayAciklama;
+    @FXML private TextField txtMusteriAdi;
+    @FXML private TextField txtTelefon;
+    @FXML private ComboBox<String> cmbOdaTipi;
+    @FXML private ComboBox<String> cmbKisiSayisi;
+    @FXML private DatePicker dpGirisTarihi;
+    @FXML private Label lblRezervasyonHata;
 
-    @FXML
-    private Button rezervasyonBtn;
-    @FXML
-    private Button backToMainBtn;
-
-    @FXML
-    private Label lblDetayFiyat;
-
-    @FXML
-    private TextField txtMusteriAdi;
-
-    @FXML
-    private TextField txtTelefon;
-
-    @FXML
-    private ComboBox<String> cmbOdaTipi;
-
-    @FXML
-    private ComboBox<String> cmbKisiSayisi;
-
-    @FXML
-    private DatePicker dpGirisTarihi;
+    @FXML private Button rezervasyonBtn;
+    @FXML private Button backToMainBtn;
 
     private BorderPane anaBorderPane;
     private Node oncekiEkran;
@@ -68,11 +71,120 @@ public class DetayController {
     }
 
     public void otelYukle(Otel otel) {
+        if (otel == null) return;
+
         this.seciliOtelId = otel.getId();
         context.setSeciliOtel(otel);
+
         lblDetayOtelAdi.setText(otel.getAd());
-        lblDetayAciklama.setText("Şehir: " + otel.getSehir() + " | Mevcut Boş Oda: " + otel.getBosOdaSayisi());
         lblDetayFiyat.setText(String.format("%.0f ₺ / Gece", otel.getFiyat()));
+
+        // Yıldız
+        int yildiz = Math.max(1, Math.min(5, otel.getYildiz()));
+        lblYildiz.setText("★".repeat(yildiz));
+
+        // Konum ve Konaklama Türü
+        String ilce = (otel.getIlce() != null && !otel.getIlce().isEmpty()) ? ", " + otel.getIlce() : "";
+        String tur = (otel.getKonaklamaTuru() != null && !otel.getKonaklamaTuru().isEmpty()) ? otel.getKonaklamaTuru() : "Otel";
+        lblKonumVeTur.setText(otel.getSehir() + ilce + " • " + tur);
+
+        // Puan ve Yorum Sayısı
+        lblPuanVeYorum.setText(String.format("%.1f / 10 (%d yorum)", otel.getPuan(), otel.getYorumSayisi()));
+
+        // Boş Oda ve Buton Metni (0 ise FIFO Bekleme Sırası)
+        int bosOda = otel.getBosOdaSayisi();
+        if (bosOda > 0) {
+            lblBosOda.setText("Mevcut Boş Oda: " + bosOda);
+            lblBosOda.setStyle("-fx-background-color: #1e293b; -fx-text-fill: #38bdf8; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5px 10px; -fx-background-radius: 6px; -fx-border-color: #334155; -fx-border-radius: 6px;");
+            rezervasyonBtn.setText("Hemen Rezervasyon Yap");
+            hoverEffect(rezervasyonBtn, "#0ea5e9", "#0284c7", 8);
+        } else {
+            lblBosOda.setText("Oda Dolu • Bekleme Sırası Açık");
+            lblBosOda.setStyle("-fx-background-color: #451a03; -fx-text-fill: #fbbf24; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5px 10px; -fx-background-radius: 6px; -fx-border-color: #b45309; -fx-border-radius: 6px;");
+            rezervasyonBtn.setText("Bekleme Sırasına Gir");
+            hoverEffect(rezervasyonBtn, "#d97706", "#b45309", 8);
+        }
+
+        // Ücretsiz İptal
+        if (otel.isUcretsizIptal()) {
+            lblUcretsizIptal.setText("✓ Ücretsiz İptal");
+            lblUcretsizIptal.setStyle("-fx-background-color: #14532d; -fx-text-fill: #86efac; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5px 10px; -fx-background-radius: 6px;");
+        } else {
+            lblUcretsizIptal.setText("İptal Koşullu");
+            lblUcretsizIptal.setStyle("-fx-background-color: #334155; -fx-text-fill: #cbd5e1; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5px 10px; -fx-background-radius: 6px;");
+        }
+
+        // Açıklama
+        String aciklama = otel.getAciklama();
+        if (aciklama == null || aciklama.trim().isEmpty()) {
+            aciklama = otel.getSehir() + ilce + " bölgesinde konforlu konaklama imkanı sunar.";
+        }
+        lblDetayAciklama.setText(aciklama);
+
+        // Özellikler (Etiketler)
+        flowOzellikler.getChildren().clear();
+        String[] ozellikler = otel.getOzellikDizisi();
+        if (ozellikler != null && ozellikler.length > 0) {
+            for (String ozellik : ozellikler) {
+                if (ozellik != null && !ozellik.trim().isEmpty()) {
+                    Label chip = new Label("• " + ozellik.trim());
+                    chip.setStyle("-fx-background-color: #0f172a; -fx-text-fill: #e2e8f0; -fx-font-size: 12px; -fx-padding: 5px 10px; -fx-background-radius: 16px; -fx-border-color: #334155; -fx-border-radius: 16px;");
+                    flowOzellikler.getChildren().add(chip);
+                }
+            }
+        } else {
+            Label yok = new Label("Standart otel olanakları");
+            yok.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+            flowOzellikler.getChildren().add(yok);
+        }
+
+        // Görsel Yükleme
+        gorselYukle(otel.getGorsel());
+    }
+
+    private void gorselYukle(String gorselAdi) {
+        Image yuklenen = null;
+
+        if (gorselAdi != null && !gorselAdi.trim().isEmpty()) {
+            String temizAd = gorselAdi.trim();
+            File[] adayDosyalar = {
+                new File("gorseller", temizAd),
+                new File("GÖRSELLER", temizAd),
+                new File(temizAd)
+            };
+
+            for (File f : adayDosyalar) {
+                if (f.exists() && f.isFile()) {
+                    yuklenen = new Image(f.toURI().toString());
+                    break;
+                }
+            }
+
+            if (yuklenen == null) {
+                String[] kaynakYollari = {
+                    "../assets/oteller/" + temizAd,
+                    "../assets/" + temizAd
+                };
+                for (String yol : kaynakYollari) {
+                    InputStream is = getClass().getResourceAsStream(yol);
+                    if (is != null) {
+                        yuklenen = new Image(is);
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (yuklenen == null) {
+            InputStream varsayilan = getClass().getResourceAsStream("../assets/otel.png");
+            if (varsayilan != null) {
+                yuklenen = new Image(varsayilan);
+            }
+        }
+
+        if (yuklenen != null && imgDetayOtel != null) {
+            imgDetayOtel.setImage(yuklenen);
+        }
     }
 
     public int getSeciliOtelId() {
@@ -81,45 +193,114 @@ public class DetayController {
 
     @FXML
     public void initialize() {
-        hoverEffect(rezervasyonBtn,  "#0ea5e9", "#0e4ce9", 5);
-        hoverEffect(backToMainBtn,  "#0ea5e9", "#0e4ce9", 5);
+        hoverEffect(rezervasyonBtn, "#0ea5e9", "#0284c7", 8);
+        hoverEffect(backToMainBtn, "#0ea5e9", "#0284c7", 6);
 
+        // ComboBox seçeneklerini doldur
+        cmbOdaTipi.getItems().setAll("Standart Oda", "Deluxe Oda", "Suit Oda", "Aile Odası");
+        cmbOdaTipi.setValue("Standart Oda");
+        koyuComboStilUygula(cmbOdaTipi);
+
+        cmbKisiSayisi.getItems().setAll("1 Kişi", "2 Kişi", "3 Kişi", "4 Kişi");
+        cmbKisiSayisi.setValue("2 Kişi");
+        koyuComboStilUygula(cmbKisiSayisi);
+
+        // Varsayılan tarih: yarın + koyu tema uyumu
+        dpGirisTarihi.setValue(LocalDate.now().plusDays(1));
+        Platform.runLater(() -> {
+            dpGirisTarihi.getEditor().setStyle("-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b;");
+            Node arrowBtn = dpGirisTarihi.lookup(".arrow-button");
+            if (arrowBtn != null) arrowBtn.setStyle("-fx-background-color: #1e293b;");
+        });
+
+        lblRezervasyonHata.setText("");
+
+        // Giriş yapan kullanıcı bilgilerini forma otomatik doldur
         Kullanici aktif = context.getAktifKullanici();
         if (aktif != null) {
-            if (txtMusteriAdi != null && (txtMusteriAdi.getText() == null || txtMusteriAdi.getText().isEmpty())) {
-                txtMusteriAdi.setText(aktif.getKullaniciAdi());
-            }
-            if (txtTelefon != null && aktif.getTelefon() != null && !aktif.getTelefon().isEmpty()) {
+            txtMusteriAdi.setText(aktif.getKullaniciAdi());
+            if (aktif.getTelefon() != null && !aktif.getTelefon().isEmpty()) {
                 txtTelefon.setText(aktif.getTelefon());
             }
         }
     }
 
+    private void koyuComboStilUygula(ComboBox<String> combo) {
+        combo.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setBackground(Background.EMPTY);
+                setTextFill(Color.web("#f8fafc"));
+                setText(empty || item == null ? combo.getPromptText() : item);
+            }
+        });
+        combo.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setTextFill(Color.web("#0f172a"));
+                }
+            }
+        });
+    }
+
     @FXML
     private void rezervasyonOlustur() {
-        String ad = (txtMusteriAdi != null) ? txtMusteriAdi.getText() : "";
-        String tel = (txtTelefon != null) ? txtTelefon.getText() : "";
-        String oda = (cmbOdaTipi != null && cmbOdaTipi.getValue() != null) ? cmbOdaTipi.getValue() : "Standart";
-        String tarih = (dpGirisTarihi != null && dpGirisTarihi.getValue() != null) ? dpGirisTarihi.getValue().toString() : "";
+        lblRezervasyonHata.setText("");
+
+        if (context.getAktifKullanici() == null) {
+            lblRezervasyonHata.setText("Rezervasyon oluşturmak için önce giriş yapmalısınız!");
+            return;
+        }
+
+        String ad = txtMusteriAdi.getText() == null ? "" : txtMusteriAdi.getText().trim();
+        String tel = txtTelefon.getText() == null ? "" : txtTelefon.getText().trim();
+        String oda = (cmbOdaTipi.getValue() != null) ? cmbOdaTipi.getValue() : "Standart Oda";
+        LocalDate seciliTarih = dpGirisTarihi.getValue();
+
+        if (ad.isEmpty()) {
+            lblRezervasyonHata.setText("Lütfen müşteri adını giriniz.");
+            return;
+        }
+        if (!tel.matches("05\\d{9}")) {
+            lblRezervasyonHata.setText("Telefon numarası 05 ile başlayan 11 hane olmalıdır.");
+            return;
+        }
+        if (seciliTarih == null || seciliTarih.isBefore(LocalDate.now())) {
+            lblRezervasyonHata.setText("Lütfen bugün veya ileri bir giriş tarihi seçiniz.");
+            return;
+        }
 
         int kisi = 1;
-        if (cmbKisiSayisi != null && cmbKisiSayisi.getValue() != null) {
-            String secim = cmbKisiSayisi.getValue().replaceAll("[^0-9]", "");
-            if (!secim.isEmpty()) {
-                kisi = Integer.parseInt(secim);
+        if (cmbKisiSayisi.getValue() != null) {
+            String rakam = cmbKisiSayisi.getValue().replaceAll("[^0-9]", "");
+            if (!rakam.isEmpty()) {
+                kisi = Integer.parseInt(rakam);
             }
         }
 
-        Rezervasyon sonuc = otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, tarih);
+        Rezervasyon sonuc = otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, seciliTarih.toString());
 
         if (sonuc != null) {
             Otel guncelOtel = otelSistemi.otelBul(seciliOtelId);
             if (guncelOtel != null) {
                 otelYukle(guncelOtel);
             }
-            bilgiGoster("Rezervasyon Durumu", "Rezervasyonunuz oluşturuldu. Durum: " + sonuc.getDurum());
+
+            boolean sirada = sonuc.getDurum() != null && sonuc.getDurum().toUpperCase().contains("SIRA");
+            String baslik = sirada ? "Bekleme Sırasına Alındı" : "Rezervasyon Onaylandı";
+            String mesaj = sirada
+                    ? "Otelde boş oda kalmadığı için rezervasyonunuz FIFO bekleme kuyruğuna eklendi.\nDurum: " + sonuc.getDurum()
+                    : "Rezervasyonunuz başarıyla oluşturuldu!\nOda: " + oda + " | Giriş: " + seciliTarih + "\nDurum: " + sonuc.getDurum();
+
+            bilgiGoster(baslik, mesaj);
         } else {
-            bilgiGoster("Hata", "Lütfen adınızı ve geçerli bilgileri eksiksiz giriniz.");
+            lblRezervasyonHata.setText("Rezervasyon oluşturulamadı. Bilgileri kontrol edip tekrar deneyin.");
         }
     }
 
@@ -133,7 +314,7 @@ public class DetayController {
 
     private void hoverEffect(Button btn, String normalHex, String hoverHex, double radius) {
         if (btn == null) return;
-        String baseStyle = "-fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: " + radius + "px; -fx-padding: 7px 12px;";
+        String baseStyle = "-fx-text-fill: #ffffff; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: " + radius + "px; -fx-padding: 9px 14px;";
         btn.setStyle(baseStyle + "-fx-background-color: " + normalHex + ";");
         btn.setCursor(Cursor.HAND);
         btn.setOnMouseEntered(e -> btn.setStyle(baseStyle + "-fx-background-color: " + hoverHex + ";"));

@@ -30,6 +30,9 @@ public class LoginController {
     @FXML private PasswordField sifreTekrariField;
     @FXML private Label hataLabel;
 
+    private String bekleyenKullaniciAdi;
+    private String bekleyenSifre;
+
     @FXML
     public void initialize() {
         if (hataLabel != null) {
@@ -41,7 +44,8 @@ public class LoginController {
     private void loginGuest() {
         try {
             context.oturumuKapat();
-            ekranDegistir("../view/MainScreen.fxml");
+            Stage stage = (Stage) kullaniciAdiField.getScene().getWindow();
+            anaEkranaGec(stage);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -50,7 +54,7 @@ public class LoginController {
     @FXML
     private void registerPage() {
         try {
-            kullaniciSistemi.bekleyenKaydiIptalEt();
+            bekleyenBilgileriTemizle();
             ekranDegistir("../view/RegisterPage.fxml");
         } catch (IOException e) {
             e.printStackTrace();
@@ -60,7 +64,7 @@ public class LoginController {
     @FXML
     private void loginPage() {
         try {
-            kullaniciSistemi.bekleyenKaydiIptalEt();
+            bekleyenBilgileriTemizle();
             ekranDegistir("../view/LoginPage.fxml");
         } catch (IOException e) {
             e.printStackTrace();
@@ -80,10 +84,8 @@ public class LoginController {
         Kullanici girisYapan = kullaniciSistemi.girisYap(kAdiVeyaEposta, sifre);
 
         if (girisYapan != null) {
-            Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(anaEkran));
-            stage.show();
+            anaEkranaGec(stage);
         } else {
             hataLabel.setText("Hatalı kullanıcı adı veya şifre!");
         }
@@ -93,7 +95,7 @@ public class LoginController {
     private void kayitOl(ActionEvent event) {
         String kAdi = kullaniciAdiField.getText();
         String eposta = Eposta.getText();
-        String telefon = (telefonField != null) ? telefonField.getText() : "05000000000";
+        String telefon = (telefonField != null) ? telefonField.getText() : "";
         String sifre = sifreField.getText();
         String sifreTekrar = sifreTekrariField.getText();
 
@@ -109,11 +111,13 @@ public class LoginController {
             return;
         }
 
+        bekleyenKullaniciAdi = kAdi.trim();
+        bekleyenSifre = sifre;
         hataLabel.setText("");
-        
+
         Alert bilgi = new Alert(Alert.AlertType.INFORMATION);
         bilgi.setTitle("Doğrulama Kodu");
-        bilgi.setHeaderText("Kayıt işlemini tamamlamak için kodu girin");
+        bilgi.setHeaderText("Kayıt işlemini tamamlamak için kodu girin (2 dakika geçerli)");
         bilgi.setContentText("Doğrulama Kodunuz: " + uretilenKod);
         bilgi.showAndWait();
     }
@@ -128,11 +132,27 @@ public class LoginController {
             return;
         }
 
-        kullaniciSistemi.girisYap(kullaniciAdiField.getText(), sifreField.getText());
-        
-        Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
+        String girisAd = (bekleyenKullaniciAdi != null) ? bekleyenKullaniciAdi : kullaniciAdiField.getText();
+        String girisSifre = (bekleyenSifre != null) ? bekleyenSifre : sifreField.getText();
+        bekleyenKullaniciAdi = null;
+        bekleyenSifre = null;
+
+        kullaniciSistemi.girisYap(girisAd, girisSifre);
+
         Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+        anaEkranaGec(stage);
+    }
+
+    private void bekleyenBilgileriTemizle() {
+        kullaniciSistemi.bekleyenKaydiIptalEt();
+        bekleyenKullaniciAdi = null;
+        bekleyenSifre = null;
+    }
+
+    private void anaEkranaGec(Stage stage) throws IOException {
+        Parent anaEkran = FXMLLoader.load(getClass().getResource("../view/MainScreen.fxml"));
         stage.setScene(new Scene(anaEkran));
+        stage.centerOnScreen();
         stage.show();
     }
 

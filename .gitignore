@@ -4,3 +4,6 @@ pom.xml
 .classpath
 .project
 .settings/
+*~
+.LCK*
+.DS_Store
