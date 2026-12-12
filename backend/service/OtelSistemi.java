@@ -223,15 +223,15 @@ public class OtelSistemi {
     }
 
     public Otel[] fiyataGoreAra(double min, double max) {
-        return bst.fiyataGoreAra(min, max).toArray(new Otel[0]);
+        return bst.fiyataGoreAra(min, max);
     }
 
     public Otel[] fiyataGoreSirala() {
-        return bst.fiyataGoreSirala().toArray(new Otel[0]);
+        return bst.fiyataGoreSirala();
     }
 
     public Otel[] fiyataGoreAzalanSirala() {
-        return bst.fiyataGoreAzalanSirala().toArray(new Otel[0]);
+        return bst.fiyataGoreAzalanSirala();
     }
 
     public Otel enUcuz() {

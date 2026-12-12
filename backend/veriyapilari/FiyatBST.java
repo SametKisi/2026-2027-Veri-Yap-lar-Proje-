@@ -1,8 +1,6 @@
 package backend.veriyapilari;
 
 import backend.model.Otel;
-import java.util.ArrayList;
-import java.util.List;
 
 public class FiyatBST {
 
@@ -89,46 +87,52 @@ public class FiyatBST {
     }
 
     // Artan fiyat sırasına göre döndürür (In-Order: Sol - Kök - Sağ).
-    public List<Otel> fiyataGoreSirala() {
-        List<Otel> liste = new ArrayList<>();
-        inOrder(kok, liste);
-        return liste;
+    public Otel[] fiyataGoreSirala() {
+        Otel[] dizi = new Otel[getElemanSayisi()];
+        int[] index = { 0 };
+        inOrder(kok, dizi, index);
+        return dizi;
     }
 
-    private void inOrder(TreeNode dugum, List<Otel> liste) {
+    private void inOrder(TreeNode dugum, Otel[] dizi, int[] index) {
         if (dugum != null) {
-            inOrder(dugum.left, liste);
-            liste.add(dugum.otel);
-            inOrder(dugum.right, liste);
+            inOrder(dugum.left, dizi, index);
+            dizi[index[0]++] = dugum.otel;
+            inOrder(dugum.right, dizi, index);
         }
     }
 
     // Azalan fiyat sırasına göre döndürür (Ters In-Order: Sağ - Kök - Sol).
-    public List<Otel> fiyataGoreAzalanSirala() {
-        List<Otel> liste = new ArrayList<>();
-        tersInOrder(kok, liste);
-        return liste;
+    public Otel[] fiyataGoreAzalanSirala() {
+        Otel[] dizi = new Otel[getElemanSayisi()];
+        int[] index = { 0 };
+        tersInOrder(kok, dizi, index);
+        return dizi;
     }
 
-    private void tersInOrder(TreeNode dugum, List<Otel> liste) {
+    private void tersInOrder(TreeNode dugum, Otel[] dizi, int[] index) {
         if (dugum != null) {
-            tersInOrder(dugum.right, liste);
-            liste.add(dugum.otel);
-            tersInOrder(dugum.left, liste);
+            tersInOrder(dugum.right, dizi, index);
+            dizi[index[0]++] = dugum.otel;
+            tersInOrder(dugum.left, dizi, index);
         }
     }
 
     // Belirtilen [min, max] fiyat aralığındaki otelleri sıralı döndürür.
-    public List<Otel> fiyataGoreAra(double min, double max) {
-        List<Otel> sonuc = new ArrayList<>();
-        if (!Double.isFinite(min) || !Double.isFinite(max) || min > max) {
-            return sonuc;
+    public Otel[] fiyataGoreAra(double min, double max) {
+        if (!Double.isFinite(min) || !Double.isFinite(max) || min > max || kok == null) {
+            return new Otel[0];
         }
-        aralikAra(kok, min, max, sonuc);
+        Otel[] gecici = new Otel[getElemanSayisi()];
+        int[] adet = { 0 };
+        aralikAra(kok, min, max, gecici, adet);
+
+        Otel[] sonuc = new Otel[adet[0]];
+        System.arraycopy(gecici, 0, sonuc, 0, adet[0]);
         return sonuc;
     }
 
-    private void aralikAra(TreeNode dugum, double min, double max, List<Otel> sonuc) {
+    private void aralikAra(TreeNode dugum, double min, double max, Otel[] gecici, int[] adet) {
         if (dugum == null) {
             return;
         }
@@ -136,13 +140,13 @@ public class FiyatBST {
         double fiyat = dugum.otel.getFiyat();
 
         if (fiyat >= min) {
-            aralikAra(dugum.left, min, max, sonuc);
+            aralikAra(dugum.left, min, max, gecici, adet);
         }
         if (fiyat >= min && fiyat <= max) {
-            sonuc.add(dugum.otel);
+            gecici[adet[0]++] = dugum.otel;
         }
         if (fiyat <= max) {
-            aralikAra(dugum.right, min, max, sonuc);
+            aralikAra(dugum.right, min, max, gecici, adet);
         }
     }
 

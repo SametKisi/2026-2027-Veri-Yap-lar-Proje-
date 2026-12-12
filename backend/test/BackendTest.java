@@ -3,7 +3,6 @@ package backend.test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import backend.model.Islem;
 import backend.model.Kullanici;
@@ -95,19 +94,19 @@ public class BackendTest {
         kontrolEt("En ucuz otel doğru", bst.enUcuz() == o2);
         kontrolEt("En pahalı otel doğru", bst.enPahali() == o3);
 
-        List<Otel> artan = bst.fiyataGoreSirala();
+        Otel[] artan = bst.fiyataGoreSirala();
         kontrolEt("Artan sıralama (In-Order) doğru",
-                artan.get(0) == o2 && artan.get(1) == o1 && artan.get(2) == o4 && artan.get(3) == o3);
+                artan[0] == o2 && artan[1] == o1 && artan[2] == o4 && artan[3] == o3);
 
-        List<Otel> azalan = bst.fiyataGoreAzalanSirala();
-        kontrolEt("Azalan sıralama doğru", azalan.get(0) == o3 && azalan.get(3) == o2);
+        Otel[] azalan = bst.fiyataGoreAzalanSirala();
+        kontrolEt("Azalan sıralama doğru", azalan[0] == o3 && azalan[3] == o2);
 
-        List<Otel> aralik = bst.fiyataGoreAra(1500, 2500);
-        kontrolEt("Fiyat aralığı araması (1500-2500) doğru", aralik.size() == 2);
+        Otel[] aralik = bst.fiyataGoreAra(1500, 2500);
+        kontrolEt("Fiyat aralığı araması (1500-2500) doğru", aralik.length == 2);
 
         bst.sil(o1); // İki çocuklu kök düğüm silme testi
         kontrolEt("İki çocuklu düğüm silme sonrası ağaç düzeni korundu",
-                bst.getElemanSayisi() == 3 && bst.fiyataGoreSirala().get(1) == o4);
+                bst.getElemanSayisi() == 3 && bst.fiyataGoreSirala()[1] == o4);
     }
 
     // ==================== 3. KUYRUK VE YIĞIN TESTLERİ ====================
