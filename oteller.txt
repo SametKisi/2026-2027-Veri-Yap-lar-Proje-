@@ -7,7 +7,7 @@
 7;Elysium Green Suites;Antalya;Muratpaşa;1461.0;1;4;8.0;4060;Otel;false;Wi-Fi,Havuz,Spa,Otopark;Muratpaşa, Antalya bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Spa, Otopark.;otel_7.jpg
 8;Pearly Hotel;Antalya;Konyaaltı;2665.0;5;3;8.4;3421;Otel;true;Wi-Fi,Spa,Sauna,Türk hamamı,Restoran,Otopark,Plaj;Konyaaltı sahiline yakın, spa ve restoran olanakları sunan üç yıldızlı otel.;otel_8.jpg
 9;Akra Antalya;Antalya;Muratpaşa;6168.0;8;5;9.3;19034;Otel;true;Wi-Fi,Havuz,Spa,Fitness,Restoran;Muratpaşa, Antalya bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Spa, Fitness, Restoran.;otel_9.jpg
-10;Concorde De Luxe Resort;Antalya;Aksu;9054.0;12;5;9.5;34574;Tatil Köyü;false;Wi-Fi,Havuz,Plaj,Spa,Restoran;Aksu, Antalya bölgesinde tatil köyü tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Plaj, Spa, Restoran.;otel_10.jpg
+10;Concorde De Luxe Resort;Antalya;Aksu;9054.0;11;5;9.5;34574;Tatil Köyü;false;Wi-Fi,Havuz,Plaj,Spa,Restoran;Aksu, Antalya bölgesinde tatil köyü tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Plaj, Spa, Restoran.;otel_10.jpg
 11;Anatolia Luxury Hotel;Ankara;Çankaya;1845.0;0;3;8.8;2547;Otel;true;Wi-Fi,Klima,Otopark,Teras,24 saat resepsiyon;Kızılay çevresinde toplu taşımaya yakın şehir oteli.;otel_11.jpg
 12;Berlitz;Ankara;Altındağ;2980.0;1;5;8.0;864;Otel;true;Wi-Fi,Restoran,Otopark;Altındağ, Ankara bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Restoran, Otopark.;otel_12.jpg
 13;Butik 24 Suites;Ankara;Çankaya;2193.0;5;3;8.0;597;Apart;false;Wi-Fi,Klima,Mutfak;Ankara merkezine yakın, mutfaklı konaklama birimleri sunan apart seçeneği.;otel_13.jpg
@@ -48,3 +48,4 @@
 48;Clarion Hotel Kahramanmaraş;Kahramanmaraş;Onikişubat;3850.0;4;5;8.9;1180;Otel;true;Wi-Fi,Spa,Fitness,Restoran,Otopark,Kahvaltı;Kahramanmaraş Onikişubat ilçesinde yer alan, geniş spa ve fitness olanaklarıyla iş ve turizm amaçlı konaklamalarda tercih edilen beş yıldızlı otel.;otel_48.jpg
 49;Kaşkaloğlu Otel;Malatya;Battalgazi;2250.0;7;3;8.1;390;Otel;true;Wi-Fi,Kahvaltı,Otopark,Klima;Malatya merkezine yakın konumuyla ulaşım kolaylığı sağlayan, sade ve rahat odalarıyla öne çıkan şehir oteli.;otel_49.jpg
 50;İzala Hotel;Mardin;Artuklu;4400.0;3;4;9.3;865;Butik Otel;true;Wi-Fi,Kahvaltı,Teras,Restoran,Klima;Mardin Artuklu bölgesinde Mezopotamya ovasına bakan tarihi taş mimarisi ve panoramik terasıyla öne çıkan butik otel.;otel_50.jpg
+51;Sanitas Otel;Nevşehir;Merkez;899.0;15;3;7.9;397;Otel;true;Wi-Fi,Klima,Kahvaltı;Best hotel of Nevşehir;sanitas.jpg
