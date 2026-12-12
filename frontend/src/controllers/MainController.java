@@ -77,6 +77,7 @@ public class MainController {
     @FXML private Button btnIslemGecmisi;
     @FXML private Button btnGeriAl;
     @FXML private Button btnOtelEkle;
+    @FXML private Button btnKaydet;
     @FXML private Button btnFiltrele;
     @FXML private Button btnSifirla;
 
@@ -134,6 +135,7 @@ public class MainController {
         anaListeGorunumu = anaBorderPane.getCenter();
         hoverEffect(btnFiltrele, "#1d4ed8", "#2563eb", 8);
         hoverEffect(btnSifirla, "#334155", "#475569", 8);
+        hoverEffect(btnKaydet, "#16a34a", "#22c55e", 6);
 
         if (btnProfil != null) {
             String profilNormal = "-fx-background-color: #1e293b; -fx-background-radius: 50; -fx-border-color: #475569; -fx-border-radius: 50; -fx-border-width: 1.5;";
@@ -263,6 +265,7 @@ public class MainController {
             btnOturumIslem.setText("Giriş Yap");
 
             gorunurlukAyarla(btnOtelEkle, false);
+            gorunurlukAyarla(btnKaydet, false);
             gorunurlukAyarla(btnRezervasyonlar, false);
             gorunurlukAyarla(btnIslemGecmisi, false);
             gorunurlukAyarla(btnGeriAl, false);
@@ -273,6 +276,7 @@ public class MainController {
             btnOturumIslem.setText("Çıkış Yap");
 
             gorunurlukAyarla(btnOtelEkle, admin);
+            gorunurlukAyarla(btnKaydet, admin);
             gorunurlukAyarla(btnIslemGecmisi, admin);
             gorunurlukAyarla(btnGeriAl, admin);
 
@@ -285,6 +289,28 @@ public class MainController {
         if (node == null) return;
         node.setVisible(gorunur);
         node.setManaged(gorunur);
+    }
+
+    @FXML
+    private void verileriKaydetTiklandi() {
+        if (!context.adminOturumuAcikMi()) return;
+        dropdown.setVisible(false);
+
+        boolean basarili = otelSistemi.tumVerileriKaydet();
+        if (basarili) {
+            int otelSayisi = otelSistemi.otelleriGetir().length;
+            int rezSayisi = otelSistemi.tumRezervasyonlariGetir().length;
+            bilgiGoster("Veriler Kaydedildi",
+                    "Bellekteki güncel veri yapıları dosyalara başarıyla kaydedildi.\n\n"
+                            + "• oteller.txt: " + otelSayisi + " otel\n"
+                            + "• rezervasyonlar.txt: " + rezSayisi + " rezervasyon");
+        } else {
+            Alert hata = new Alert(Alert.AlertType.ERROR);
+            hata.setTitle("Kayıt Hatası");
+            hata.setHeaderText(null);
+            hata.setContentText("Veriler dosyalara yazılırken bir hata oluştu.");
+            hata.showAndWait();
+        }
     }
 
     // ==================== İŞLEM YIĞINI (LIFO STACK / GERİ AL) ====================

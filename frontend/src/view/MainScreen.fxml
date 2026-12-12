@@ -72,6 +72,11 @@
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </Button>
+                        <Button fx:id="btnKaydet" mnemonicParsing="false" onAction="#verileriKaydetTiklandi" style="-fx-background-color: #16a34a; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="✓ Kaydet" visible="false">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
                         <!-- Keskin Vektörel Profil İkonu -->
                         <StackPane fx:id="btnProfil" maxHeight="38.0" maxWidth="38.0" minHeight="38.0" minWidth="38.0" onMouseClicked="#dropdownAcKapat" prefHeight="38.0" prefWidth="38.0" style="-fx-background-color: #1e293b; -fx-background-radius: 50; -fx-border-color: #475569; -fx-border-radius: 50; -fx-border-width: 1.5;">
                            <cursor>
