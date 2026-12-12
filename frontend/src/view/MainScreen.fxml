@@ -16,6 +16,7 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
@@ -29,14 +30,14 @@
             <VBox style="-fx-background-color: #0b121c; -fx-border-color: #1e2433; -fx-border-width: 0 0 1 0;" BorderPane.alignment="CENTER">
                <children>
                   <!-- Üst Header -->
-                  <HBox alignment="CENTER_LEFT" prefHeight="74.0" spacing="12.0" style="-fx-background-color: transparent;">
+                  <HBox alignment="CENTER_LEFT" prefHeight="74.0" spacing="8.0" style="-fx-background-color: transparent;">
                      <children>
-                        <HBox alignment="CENTER_LEFT" onMouseClicked="#anaSayfayaDon" spacing="12.0">
+                        <HBox alignment="CENTER_LEFT" onMouseClicked="#anaSayfayaDon" spacing="10.0">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                            <children>
-                              <ImageView fitHeight="42.0" fitWidth="43.0" pickOnBounds="true" preserveRatio="true" smooth="true">
+                              <ImageView fitHeight="40.0" fitWidth="41.0" pickOnBounds="true" preserveRatio="true" smooth="true">
                                  <image>
                                     <Image url="@../assets/logo.png" />
                                  </image>
@@ -46,33 +47,38 @@
                               </ImageView>
                               <Label text="Otel Rezervasyon Sistemi" textFill="#f8fafc">
                                  <font>
-                                    <Font name="Segoe UI Bold" size="20.0" />
+                                    <Font name="Segoe UI Bold" size="19.0" />
                                  </font>
                               </Label>
                            </children>
                         </HBox>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnRezervasyonlar" mnemonicParsing="false" onAction="#rezervasyonlarAc" style="-fx-background-color: #1e293b; -fx-border-color: #38bdf8; -fx-border-radius: 6px; -fx-text-fill: #38bdf8; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="Rezervasyonlarım" visible="false">
+                        <Button fx:id="btnRezervasyonlar" mnemonicParsing="false" onAction="#rezervasyonlarAc" style="-fx-background-color: #1e293b; -fx-border-color: #38bdf8; -fx-border-radius: 6px; -fx-text-fill: #38bdf8; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="Rezervasyonlarım" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </Button>
-                        <Button fx:id="btnIslemGecmisi" mnemonicParsing="false" onAction="#islemGecmisiAc" style="-fx-background-color: #1e293b; -fx-border-color: #a855f7; -fx-border-radius: 6px; -fx-text-fill: #c084fc; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="Geçmiş (LIFO)" visible="false">
+                        <Button fx:id="btnBstGorsel" mnemonicParsing="false" onAction="#bstGorselAc" style="-fx-background-color: #1e293b; -fx-border-color: #2dd4bf; -fx-border-radius: 6px; -fx-text-fill: #2dd4bf; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="Ağaç (BST)" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </Button>
-                        <Button fx:id="btnGeriAl" mnemonicParsing="false" onAction="#sonIslemiGeriAlTiklandi" style="-fx-background-color: #7c3aed; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="↶ Geri Al (0)" visible="false">
+                        <Button fx:id="btnIslemGecmisi" mnemonicParsing="false" onAction="#islemGecmisiAc" style="-fx-background-color: #1e293b; -fx-border-color: #a855f7; -fx-border-radius: 6px; -fx-text-fill: #c084fc; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="Geçmiş (LIFO)" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </Button>
-                        <Button fx:id="btnOtelEkle" mnemonicParsing="false" onAction="#otelEkleAc" style="-fx-background-color: #0ea5e9; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="+ Otel Ekle" visible="false">
+                        <Button fx:id="btnGeriAl" mnemonicParsing="false" onAction="#sonIslemiGeriAlTiklandi" style="-fx-background-color: #7c3aed; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="↶ Geri Al (0)" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                         </Button>
-                        <Button fx:id="btnKaydet" mnemonicParsing="false" onAction="#verileriKaydetTiklandi" style="-fx-background-color: #16a34a; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 12px;" text="✓ Kaydet" visible="false">
+                        <Button fx:id="btnOtelEkle" mnemonicParsing="false" onAction="#otelEkleAc" style="-fx-background-color: #0ea5e9; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="+ Otel Ekle" visible="false">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <Button fx:id="btnKaydet" mnemonicParsing="false" onAction="#verileriKaydetTiklandi" style="-fx-background-color: #16a34a; -fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 7px 11px;" text="✓ Kaydet" visible="false">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
@@ -88,17 +94,17 @@
                         </StackPane>
                      </children>
                      <padding>
-                        <Insets bottom="12.0" left="25.0" right="25.0" top="12.0" />
+                        <Insets bottom="12.0" left="22.0" right="22.0" top="12.0" />
                      </padding>
                   </HBox>
 
-                  <!-- Arama + FiyatBST Filtre ve Sıralama Çubuğu -->
-                  <HBox alignment="CENTER" style="-fx-background-color: #1e232e;">
+                  <!-- Arama + FiyatBST + Çoklu Filtre Çubuğu -->
+                  <VBox alignment="CENTER" spacing="8.0" style="-fx-background-color: #1e232e;">
                      <padding>
-                        <Insets bottom="14.0" left="20.0" right="20.0" top="10.0" />
+                        <Insets bottom="12.0" left="20.0" right="20.0" top="10.0" />
                      </padding>
                      <children>
-                        <HBox alignment="CENTER_LEFT" maxWidth="1180.0" spacing="8.0" style="-fx-background-color: #16181f; -fx-background-radius: 12px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 12px; -fx-padding: 8px 12px 8px 18px;" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" maxWidth="1210.0" spacing="8.0" style="-fx-background-color: #16181f; -fx-background-radius: 12px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 12px; -fx-padding: 8px 12px 8px 16px;">
                            <children>
                               <VBox alignment="CENTER_LEFT" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0;" HBox.hgrow="ALWAYS">
                                  <children>
@@ -110,42 +116,88 @@
                                  </padding>
                               </VBox>
 
-                              <VBox alignment="CENTER_LEFT" prefWidth="130.0" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0; -fx-padding: 2px 10px 2px 6px;">
+                              <VBox alignment="CENTER_LEFT" prefWidth="120.0" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0; -fx-padding: 2px 10px 2px 6px;">
                                  <children>
                                     <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Min Fiyat (₺)" />
                                     <TextField fx:id="txtMinFiyat" onAction="#filtreleTiklandi" promptText="Örn: 1500" style="-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 2px 0 0 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b;" />
                                  </children>
                               </VBox>
 
-                              <VBox alignment="CENTER_LEFT" prefWidth="130.0" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0; -fx-padding: 2px 10px 2px 6px;">
+                              <VBox alignment="CENTER_LEFT" prefWidth="120.0" spacing="2.0" style="-fx-border-color: #323949; -fx-border-width: 0 1px 0 0; -fx-padding: 2px 10px 2px 6px;">
                                  <children>
                                     <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Max Fiyat (₺)" />
                                     <TextField fx:id="txtMaxFiyat" onAction="#filtreleTiklandi" promptText="Örn: 10000" style="-fx-background-color: transparent; -fx-border-width: 0; -fx-padding: 2px 0 0 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b;" />
                                  </children>
                               </VBox>
 
-                              <VBox alignment="CENTER_LEFT" prefWidth="195.0" spacing="2.0" style="-fx-padding: 2px 8px 2px 6px;">
+                              <VBox alignment="CENTER_LEFT" prefWidth="180.0" spacing="2.0" style="-fx-padding: 2px 6px 2px 6px;">
                                  <children>
                                     <Label style="-fx-font-size: 11px; -fx-text-fill: #94a3b8; -fx-font-weight: bold;" text="Sıralama (FiyatBST)" />
-                                    <ComboBox fx:id="cmbSiralama" onAction="#filtreleTiklandi" prefWidth="180.0" promptText="Varsayılan" style="-fx-border-width: 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-color: transparent;" />
+                                    <ComboBox fx:id="cmbSiralama" onAction="#filtreleTiklandi" prefWidth="170.0" promptText="Varsayılan" style="-fx-border-width: 0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-color: transparent;" />
                                  </children>
                               </VBox>
 
-                              <Button fx:id="btnFiltrele" mnemonicParsing="false" onAction="#filtreleTiklandi" prefHeight="42.0" prefWidth="100.0" style="-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Filtrele">
+                              <Button fx:id="btnGelismisFiltre" mnemonicParsing="false" onAction="#gelismisFiltreAcKapat" prefHeight="40.0" style="-fx-background-color: #1e293b; -fx-border-color: #475569; -fx-border-radius: 8px; -fx-background-radius: 8px; -fx-text-fill: #e2e8f0; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 0 12px;" text="Gelişmiş ▾">
                                  <cursor>
                                     <Cursor fx:constant="HAND" />
                                  </cursor>
                               </Button>
 
-                              <Button fx:id="btnSifirla" mnemonicParsing="false" onAction="#filtreSifirla" prefHeight="42.0" prefWidth="82.0" style="-fx-background-color: #334155; -fx-text-fill: #e2e8f0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Sıfırla">
+                              <Button fx:id="btnFiltrele" mnemonicParsing="false" onAction="#filtreleTiklandi" prefHeight="40.0" prefWidth="92.0" style="-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Filtrele">
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
+
+                              <Button fx:id="btnSifirla" mnemonicParsing="false" onAction="#filtreSifirla" prefHeight="40.0" prefWidth="76.0" style="-fx-background-color: #334155; -fx-text-fill: #e2e8f0; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8px;" text="Sıfırla">
                                  <cursor>
                                     <Cursor fx:constant="HAND" />
                                  </cursor>
                               </Button>
                            </children>
                         </HBox>
+
+                        <!-- Açılır Gelişmiş Filtre Şeridi -->
+                        <HBox fx:id="gelismisFiltreBar" alignment="CENTER_LEFT" managed="false" maxWidth="1210.0" spacing="18.0" style="-fx-background-color: #16181f; -fx-background-radius: 10px; -fx-border-color: #2d3748; -fx-border-radius: 10px; -fx-padding: 9px 16px;" visible="false">
+                           <children>
+                              <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                 <children>
+                                    <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Yıldız:" />
+                                    <ComboBox fx:id="cmbYildizFiltre" onAction="#filtreleTiklandi" prefWidth="112.0" style="-fx-background-color: #1e293b; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-font-size: 12px;" />
+                                 </children>
+                              </HBox>
+
+                              <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                 <children>
+                                    <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Min Puan:" />
+                                    <ComboBox fx:id="cmbPuanFiltre" onAction="#filtreleTiklandi" prefWidth="105.0" style="-fx-background-color: #1e293b; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-font-size: 12px;" />
+                                 </children>
+                              </HBox>
+
+                              <HBox alignment="CENTER_LEFT" spacing="6.0">
+                                 <children>
+                                    <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Özellik:" />
+                                    <ComboBox fx:id="cmbOzellikFiltre" onAction="#filtreleTiklandi" prefWidth="135.0" style="-fx-background-color: #1e293b; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-font-size: 12px;" />
+                                 </children>
+                              </HBox>
+
+                              <Region HBox.hgrow="ALWAYS" />
+
+                              <CheckBox fx:id="chkSadeceMusait" onAction="#filtreleTiklandi" style="-fx-text-fill: #38bdf8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Sadece Müsait (Boş Oda &gt; 0)">
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </CheckBox>
+
+                              <CheckBox fx:id="chkSadeceUcretsizIptal" onAction="#filtreleTiklandi" style="-fx-text-fill: #4ade80; -fx-font-size: 12px; -fx-font-weight: bold;" text="Ücretsiz İptal">
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </CheckBox>
+                           </children>
+                        </HBox>
                      </children>
-                  </HBox>
+                  </VBox>
                </children>
             </VBox>
          </top>
@@ -186,6 +238,95 @@
             </VBox>
          </children>
       </AnchorPane>
+
+      <!-- Canlı FiyatBST Görselleştirme Modal Katmanı -->
+      <StackPane fx:id="bstModal" style="-fx-background-color: rgba(11, 18, 28, 0.88);" visible="false" StackPane.alignment="CENTER">
+         <children>
+            <VBox maxHeight="650.0" maxWidth="1180.0" prefHeight="635.0" prefWidth="1160.0" spacing="12.0" style="-fx-background-color: #16181f; -fx-background-radius: 16; -fx-border-color: #2dd4bf; -fx-border-width: 1.5; -fx-border-radius: 16;">
+               <padding>
+                  <Insets bottom="18.0" left="22.0" right="22.0" top="18.0" />
+               </padding>
+               <children>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <children>
+                        <VBox spacing="2.0">
+                           <children>
+                              <Label style="-fx-text-fill: #f8fafc; -fx-font-size: 19px; -fx-font-weight: bold;" text="FiyatBST — Canlı İkili Arama Ağacı Görselleştirme" />
+                              <Label fx:id="lblBstOzet" style="-fx-text-fill: #2dd4bf; -fx-font-size: 12px; -fx-font-weight: bold;" text="Düğüm: 0 • Yükseklik: 0" />
+                           </children>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#bstGorselKapat" style="-fx-background-color: #334155; -fx-text-fill: #f8fafc; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 8px; -fx-padding: 7px 14px;" text="✕ Kapat">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                     </children>
+                  </HBox>
+
+                  <!-- Aralık Vurgulama + Renk Rehberi + Zoom -->
+                  <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #0f172a; -fx-background-radius: 10px; -fx-border-color: #1e293b; -fx-border-radius: 10px; -fx-padding: 8px 12px;">
+                     <children>
+                        <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Aralık Vurgula:" />
+                        <TextField fx:id="txtBstMin" onAction="#bstAralikVurgula" prefWidth="95.0" promptText="Min ₺" style="-fx-background-color: #1e293b; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-background-radius: 6px; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-padding: 5px 8px; -fx-font-size: 12px;" />
+                        <TextField fx:id="txtBstMax" onAction="#bstAralikVurgula" prefWidth="95.0" promptText="Max ₺" style="-fx-background-color: #1e293b; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-background-radius: 6px; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-padding: 5px 8px; -fx-font-size: 12px;" />
+                        <Button mnemonicParsing="false" onAction="#bstAralikVurgula" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 5px 10px;" text="Vurgula">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <Button mnemonicParsing="false" onAction="#bstVurguTemizle" style="-fx-background-color: #334155; -fx-text-fill: #e2e8f0; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 5px 10px;" text="Temizle">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <Label style="-fx-text-fill: #c084fc; -fx-font-size: 11px; -fx-font-weight: bold;" text="● Kök" />
+                        <Label style="-fx-text-fill: #38bdf8; -fx-font-size: 11px; -fx-font-weight: bold;" text="━ Sol (&lt; Ucuz)" />
+                        <Label style="-fx-text-fill: #fb923c; -fx-font-size: 11px; -fx-font-weight: bold;" text="━ Sağ (&gt; Pahalı)" />
+                        <Label style="-fx-text-fill: #4ade80; -fx-font-size: 11px; -fx-font-weight: bold;" text="● Aralıkta" />
+
+                        <Region prefWidth="10.0" />
+
+                        <Button mnemonicParsing="false" onAction="#bstZoomAzalt" style="-fx-background-color: #1e293b; -fx-text-fill: #f8fafc; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 4px 10px;" text="-">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <Label fx:id="lblBstZoom" style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="100%" />
+                        <Button mnemonicParsing="false" onAction="#bstZoomArtir" style="-fx-background-color: #1e293b; -fx-text-fill: #f8fafc; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 4px 10px;" text="+">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                        <Button mnemonicParsing="false" onAction="#bstZoomSifirla" style="-fx-background-color: #1e293b; -fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 6px; -fx-padding: 5px 8px;" text="Sıfırla">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                     </children>
+                  </HBox>
+
+                  <!-- Kaydırılabilir ve Sürüklenebilir Ağaç Tuvali -->
+                  <ScrollPane fx:id="bstScrollPane" pannable="true" style="-fx-background: #0b1220; -fx-background-color: #0b1220; -fx-border-color: #2d3240; -fx-border-radius: 10px; -fx-background-radius: 10px;" VBox.vgrow="ALWAYS">
+                     <content>
+                        <Pane fx:id="bstTuval" style="-fx-background-color: #0b1220;" />
+                     </content>
+                  </ScrollPane>
+
+                  <!-- Seçilen Düğüm Bilgi Çubuğu -->
+                  <VBox spacing="3.0" style="-fx-background-color: #0f172a; -fx-background-radius: 10px; -fx-border-color: #334155; -fx-border-radius: 10px; -fx-padding: 10px 14px;">
+                     <children>
+                        <Label fx:id="lblBstSeciliBaslik" style="-fx-text-fill: #f8fafc; -fx-font-size: 13px; -fx-font-weight: bold;" text="Bir düğüme tıklayarak otel ve çocuk düğüm bilgilerini inceleyin." />
+                        <Label fx:id="lblBstSeciliDetay" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;" text="Fare ile tuvali sürükleyebilir veya kaydırma çubuklarıyla 50 düğümün tamamını gezebilirsiniz." wrapText="true" />
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
+         </children>
+      </StackPane>
 
       <!-- Rezervasyonlarım & FIFO Kuyruk Modal Katmanı -->
       <StackPane fx:id="rezervasyonModal" style="-fx-background-color: rgba(11, 18, 28, 0.84);" visible="false" StackPane.alignment="CENTER">

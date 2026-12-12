@@ -6,6 +6,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import backend.model.Islem;
@@ -14,6 +17,7 @@ import backend.model.Otel;
 import backend.model.Rezervasyon;
 import backend.service.OtelSistemi;
 import backend.service.SistemContext;
+import backend.veriyapilari.TreeNode;
 import javafx.animation.ScaleTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -30,8 +34,10 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -44,11 +50,14 @@ import javafx.scene.layout.BorderWidths;
 import javafx.scene.layout.CornerRadii;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
@@ -74,6 +83,7 @@ public class MainController {
     @FXML private VBox dropdown;
     @FXML private StackPane btnProfil;
     @FXML private Button btnRezervasyonlar;
+    @FXML private Button btnBstGorsel;
     @FXML private Button btnIslemGecmisi;
     @FXML private Button btnGeriAl;
     @FXML private Button btnOtelEkle;
@@ -90,6 +100,26 @@ public class MainController {
     @FXML private TextField txtMinFiyat;
     @FXML private TextField txtMaxFiyat;
     @FXML private ComboBox<String> cmbSiralama;
+
+    // Çoklu Filtreleme Bileşenleri
+    @FXML private Button btnGelismisFiltre;
+    @FXML private HBox gelismisFiltreBar;
+    @FXML private ComboBox<String> cmbYildizFiltre;
+    @FXML private ComboBox<String> cmbPuanFiltre;
+    @FXML private ComboBox<String> cmbOzellikFiltre;
+    @FXML private CheckBox chkSadeceMusait;
+    @FXML private CheckBox chkSadeceUcretsizIptal;
+
+    // Canlı FiyatBST Görselleştirme Modal
+    @FXML private StackPane bstModal;
+    @FXML private Label lblBstOzet;
+    @FXML private TextField txtBstMin;
+    @FXML private TextField txtBstMax;
+    @FXML private Label lblBstZoom;
+    @FXML private ScrollPane bstScrollPane;
+    @FXML private Pane bstTuval;
+    @FXML private Label lblBstSeciliBaslik;
+    @FXML private Label lblBstSeciliDetay;
 
     // Rezervasyon (FIFO) Modal
     @FXML private StackPane rezervasyonModal;
@@ -130,6 +160,12 @@ public class MainController {
     private String aktifRezFiltresi = REZ_FILTRE_TUMU;
     private Integer duzenlenenOtelId = null;
 
+    // BST Görselleştirme Durumu
+    private double bstZoom = 1.0;
+    private Double bstVurguMin = null;
+    private Double bstVurguMax = null;
+    private Integer bstSeciliOtelId = null;
+
     @FXML
     public void initialize() {
         anaListeGorunumu = anaBorderPane.getCenter();
@@ -165,6 +201,18 @@ public class MainController {
         cmbSiralama.getItems().setAll(SIRA_VARSAYILAN, SIRA_ARTAN, SIRA_AZALAN);
         cmbSiralama.setValue(SIRA_VARSAYILAN);
         koyuComboStilUygula(cmbSiralama, SIRA_VARSAYILAN);
+
+        cmbYildizFiltre.getItems().setAll("Tümü", "5 Yıldız", "4+ Yıldız", "3+ Yıldız", "2+ Yıldız");
+        cmbYildizFiltre.setValue("Tümü");
+        koyuComboStilUygula(cmbYildizFiltre, "Tümü");
+
+        cmbPuanFiltre.getItems().setAll("Tümü", "9.0+", "8.5+", "8.0+", "7.0+");
+        cmbPuanFiltre.setValue("Tümü");
+        koyuComboStilUygula(cmbPuanFiltre, "Tümü");
+
+        cmbOzellikFiltre.getItems().setAll("Tümü", "Wi-Fi", "Havuz", "Spa", "Kahvaltı", "Otopark", "Klima", "Plaj", "Fitness", "Restoran");
+        cmbOzellikFiltre.setValue("Tümü");
+        koyuComboStilUygula(cmbOzellikFiltre, "Tümü");
 
         anaBorderPane.sceneProperty().addListener((obs, eskiSahne, yeniSahne) -> {
             if (yeniSahne != null) {
@@ -266,6 +314,7 @@ public class MainController {
 
             gorunurlukAyarla(btnOtelEkle, false);
             gorunurlukAyarla(btnKaydet, false);
+            gorunurlukAyarla(btnBstGorsel, false);
             gorunurlukAyarla(btnRezervasyonlar, false);
             gorunurlukAyarla(btnIslemGecmisi, false);
             gorunurlukAyarla(btnGeriAl, false);
@@ -277,6 +326,7 @@ public class MainController {
 
             gorunurlukAyarla(btnOtelEkle, admin);
             gorunurlukAyarla(btnKaydet, admin);
+            gorunurlukAyarla(btnBstGorsel, admin);
             gorunurlukAyarla(btnIslemGecmisi, admin);
             gorunurlukAyarla(btnGeriAl, admin);
 
@@ -311,6 +361,274 @@ public class MainController {
             hata.setContentText("Veriler dosyalara yazılırken bir hata oluştu.");
             hata.showAndWait();
         }
+    }
+
+    // ==================== CANLI FİYAT BST GÖRSELLEŞTİRME ====================
+
+    @FXML
+    private void bstGorselAc() {
+        if (!context.adminOturumuAcikMi()) return;
+        dropdown.setVisible(false);
+        TreeNode kok = otelSistemi.getFiyatBstKok();
+        if (kok != null && kok.otel != null && bstSeciliOtelId == null) {
+            bstSeciliOtelId = kok.otel.getId();
+        }
+        bstAgaciCiz();
+        bstModal.setVisible(true);
+    }
+
+    @FXML
+    private void bstGorselKapat() {
+        bstModal.setVisible(false);
+    }
+
+    @FXML
+    private void bstAralikVurgula() {
+        String minStr = (txtBstMin.getText() == null) ? "" : txtBstMin.getText().trim();
+        String maxStr = (txtBstMax.getText() == null) ? "" : txtBstMax.getText().trim();
+        if (minStr.isEmpty() && maxStr.isEmpty()) {
+            bstVurguMin = null;
+            bstVurguMax = null;
+            bstAgaciCiz();
+            return;
+        }
+        try {
+            double min = minStr.isEmpty() ? 0.0 : Double.parseDouble(minStr);
+            double max = maxStr.isEmpty() ? Double.MAX_VALUE : Double.parseDouble(maxStr);
+            if (min < 0 || max < 0 || min > max) {
+                lblBstSeciliBaslik.setText("Geçersiz fiyat aralığı!");
+                lblBstSeciliDetay.setText("Minimum fiyat 0'dan küçük ve maksimum fiyattan büyük olamaz.");
+                return;
+            }
+            bstVurguMin = min;
+            bstVurguMax = max;
+            bstAgaciCiz();
+        } catch (NumberFormatException e) {
+            lblBstSeciliBaslik.setText("Lütfen Min / Max alanlarına geçerli sayı girin.");
+            lblBstSeciliDetay.setText("Örnek: Min 2000, Max 6000");
+        }
+    }
+
+    @FXML
+    private void bstVurguTemizle() {
+        txtBstMin.clear();
+        txtBstMax.clear();
+        bstVurguMin = null;
+        bstVurguMax = null;
+        bstAgaciCiz();
+    }
+
+    @FXML
+    private void bstZoomArtir() {
+        bstZoom = Math.min(1.6, bstZoom + 0.15);
+        bstAgaciCiz();
+    }
+
+    @FXML
+    private void bstZoomAzalt() {
+        bstZoom = Math.max(0.55, bstZoom - 0.15);
+        bstAgaciCiz();
+    }
+
+    @FXML
+    private void bstZoomSifirla() {
+        bstZoom = 1.0;
+        bstAgaciCiz();
+    }
+
+    private void bstAgaciCiz() {
+        if (bstTuval == null) return;
+        bstTuval.getChildren().clear();
+        lblBstZoom.setText(Math.round(bstZoom * 100) + "%");
+
+        TreeNode kok = otelSistemi.getFiyatBstKok();
+        int toplam = otelSistemi.getFiyatBstElemanSayisi();
+        int yukseklik = otelSistemi.getFiyatBstYukseklik();
+        Otel enUcuz = otelSistemi.enUcuz();
+        Otel enPahali = otelSistemi.enPahali();
+
+        if (kok == null) {
+            lblBstOzet.setText("Ağaç boş (0 düğüm)");
+            bstTuval.setPrefSize(900, 380);
+            Label bos = new Label("FiyatBST içinde gösterilecek otel bulunmuyor.");
+            bos.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 14px; -fx-padding: 30px;");
+            bstTuval.getChildren().add(bos);
+            return;
+        }
+
+        Locale tr = Locale.forLanguageTag("tr");
+        String ucuzMetin = (enUcuz != null) ? String.format(tr, "%,.0f ₺", enUcuz.getFiyat()) : "-";
+        String pahaliMetin = (enPahali != null) ? String.format(tr, "%,.0f ₺", enPahali.getFiyat()) : "-";
+        String kokMetin = "#" + kok.otel.getId() + " (" + String.format(tr, "%,.0f ₺", kok.otel.getFiyat()) + ")";
+
+        int vurgulananSayi = (bstVurguMin != null && bstVurguMax != null)
+                ? otelSistemi.fiyataGoreAra(bstVurguMin, bstVurguMax).length : -1;
+
+        String ozet = "Toplam Düğüm: " + toplam
+                + "  •  Yükseklik: " + yukseklik
+                + "  •  Kök: " + kokMetin
+                + "  •  En Ucuz: " + ucuzMetin
+                + "  •  En Pahalı: " + pahaliMetin;
+        if (vurgulananSayi >= 0) {
+            ozet += "  •  Aralıkta: " + vurgulananSayi + " otel";
+        }
+        lblBstOzet.setText(ozet);
+
+        Map<TreeNode, double[]> konumlar = new HashMap<>();
+        Map<TreeNode, Integer> derinlikler = new HashMap<>();
+        int[] xSayac = { 0 };
+        int[] maxDerinlik = { 0 };
+
+        double hStep = 78.0 * bstZoom;
+        double vStep = 76.0 * bstZoom;
+        double padX = 56.0 * bstZoom;
+        double padY = 48.0 * bstZoom;
+        double yaricap = 27.0 * bstZoom;
+
+        bstKonumHesapla(kok, 0, xSayac, maxDerinlik, konumlar, derinlikler, padX, padY, hStep, vStep);
+
+        double tuvalGenislik = Math.max(1080.0, padX * 2 + xSayac[0] * hStep);
+        double tuvalYukseklik = Math.max(400.0, padY * 2 + (maxDerinlik[0] + 1) * vStep);
+        bstTuval.setPrefSize(tuvalGenislik, tuvalYukseklik);
+        bstTuval.setMinSize(tuvalGenislik, tuvalYukseklik);
+
+        bstKenarlariCiz(kok, konumlar);
+        TreeNode[] seciliBulunan = { null };
+        bstDugumleriCiz(kok, kok, konumlar, derinlikler, yaricap, seciliBulunan);
+
+        if (seciliBulunan[0] != null) {
+            bstSeciliBilgiGuncelle(seciliBulunan[0], derinlikler.getOrDefault(seciliBulunan[0], 0));
+        } else {
+            bstSeciliBilgiGuncelle(kok, 0);
+        }
+    }
+
+    private void bstKonumHesapla(TreeNode dugum, int derinlik, int[] xSayac, int[] maxDerinlik,
+            Map<TreeNode, double[]> konumlar, Map<TreeNode, Integer> derinlikler,
+            double padX, double padY, double hStep, double vStep) {
+        if (dugum == null) return;
+
+        bstKonumHesapla(dugum.left, derinlik + 1, xSayac, maxDerinlik, konumlar, derinlikler, padX, padY, hStep, vStep);
+
+        double x = padX + (xSayac[0]++) * hStep;
+        double y = padY + derinlik * vStep;
+        konumlar.put(dugum, new double[] { x, y });
+        derinlikler.put(dugum, derinlik);
+        if (derinlik > maxDerinlik[0]) {
+            maxDerinlik[0] = derinlik;
+        }
+
+        bstKonumHesapla(dugum.right, derinlik + 1, xSayac, maxDerinlik, konumlar, derinlikler, padX, padY, hStep, vStep);
+    }
+
+    private void bstKenarlariCiz(TreeNode dugum, Map<TreeNode, double[]> konumlar) {
+        if (dugum == null) return;
+        double[] p = konumlar.get(dugum);
+
+        if (dugum.left != null) {
+            double[] l = konumlar.get(dugum.left);
+            Line solDal = new Line(p[0], p[1], l[0], l[1]);
+            solDal.setStroke(Color.web("#38bdf8", 0.7));
+            solDal.setStrokeWidth(Math.max(1.2, 1.8 * bstZoom));
+            bstTuval.getChildren().add(solDal);
+            bstKenarlariCiz(dugum.left, konumlar);
+        }
+        if (dugum.right != null) {
+            double[] r = konumlar.get(dugum.right);
+            Line sagDal = new Line(p[0], p[1], r[0], r[1]);
+            sagDal.setStroke(Color.web("#fb923c", 0.7));
+            sagDal.setStrokeWidth(Math.max(1.2, 1.8 * bstZoom));
+            bstTuval.getChildren().add(sagDal);
+            bstKenarlariCiz(dugum.right, konumlar);
+        }
+    }
+
+    private void bstDugumleriCiz(TreeNode dugum, TreeNode kok, Map<TreeNode, double[]> konumlar,
+            Map<TreeNode, Integer> derinlikler, double yaricap, TreeNode[] seciliBulunan) {
+        if (dugum == null) return;
+
+        double[] pos = konumlar.get(dugum);
+        int derinlik = derinlikler.getOrDefault(dugum, 0);
+        Otel otel = dugum.otel;
+        Locale tr = Locale.forLanguageTag("tr");
+
+        boolean kokMu = (dugum == kok);
+        boolean seciliMi = (bstSeciliOtelId != null && bstSeciliOtelId.equals(otel.getId()));
+        if (seciliMi) {
+            seciliBulunan[0] = dugum;
+        }
+        boolean araliktaMi = (bstVurguMin != null && bstVurguMax != null
+                && otel.getFiyat() >= bstVurguMin && otel.getFiyat() <= bstVurguMax);
+
+        Circle daire = new Circle(yaricap);
+        if (araliktaMi) {
+            daire.setFill(Color.web("#14532d"));
+            daire.setStroke(seciliMi ? Color.web("#facc15") : Color.web("#4ade80"));
+        } else if (kokMu) {
+            daire.setFill(Color.web("#4c1d95"));
+            daire.setStroke(seciliMi ? Color.web("#facc15") : Color.web("#c084fc"));
+        } else {
+            daire.setFill(Color.web("#1e293b"));
+            daire.setStroke(seciliMi ? Color.web("#facc15") : Color.web("#38bdf8"));
+        }
+        daire.setStrokeWidth(seciliMi ? 3.2 : 1.8);
+
+        double idFont = Math.max(8.0, 9.5 * bstZoom);
+        double fiyatFont = Math.max(8.5, 10.0 * bstZoom);
+
+        Label lblId = new Label("#" + otel.getId());
+        lblId.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: " + idFont + "px; -fx-font-weight: bold;");
+
+        Label lblFiyat = new Label(String.format(tr, "%,.0f₺", otel.getFiyat()));
+        lblFiyat.setStyle("-fx-text-fill: #f8fafc; -fx-font-size: " + fiyatFont + "px; -fx-font-weight: bold;");
+
+        VBox etiketler = new VBox(0, lblId, lblFiyat);
+        etiketler.setAlignment(Pos.CENTER);
+
+        StackPane dugumKutusu = new StackPane(daire, etiketler);
+        dugumKutusu.setLayoutX(pos[0] - yaricap);
+        dugumKutusu.setLayoutY(pos[1] - yaricap);
+        dugumKutusu.setCursor(Cursor.HAND);
+
+        Tooltip ipucu = new Tooltip("#" + otel.getId() + " — " + otel.getAd()
+                + "\nŞehir: " + otel.getSehir()
+                + "\nFiyat: " + String.format(tr, "%,.0f ₺", otel.getFiyat())
+                + "\nDerinlik: " + derinlik + " | Boş Oda: " + otel.getBosOdaSayisi());
+        ipucu.setShowDelay(Duration.millis(120));
+        Tooltip.install(dugumKutusu, ipucu);
+
+        dugumKutusu.setOnMouseClicked(e -> {
+            bstSeciliOtelId = otel.getId();
+            bstAgaciCiz();
+        });
+
+        bstTuval.getChildren().add(dugumKutusu);
+
+        bstDugumleriCiz(dugum.left, kok, konumlar, derinlikler, yaricap, seciliBulunan);
+        bstDugumleriCiz(dugum.right, kok, konumlar, derinlikler, yaricap, seciliBulunan);
+    }
+
+    private void bstSeciliBilgiGuncelle(TreeNode dugum, int derinlik) {
+        if (dugum == null || dugum.otel == null) return;
+        Otel o = dugum.otel;
+        Locale tr = Locale.forLanguageTag("tr");
+        String ilce = (o.getIlce() != null && !o.getIlce().isEmpty()) ? ", " + o.getIlce() : "";
+        lblBstSeciliBaslik.setText("Seçili Düğüm: #" + o.getId() + " • " + o.getAd()
+                + " (" + o.getSehir() + ilce + ")  —  "
+                + String.format(tr, "%,.0f ₺ / Gece", o.getFiyat())
+                + "  •  Derinlik: " + derinlik
+                + "  •  Boş Oda: " + o.getBosOdaSayisi());
+
+        String solMetin = (dugum.left != null)
+                ? "#" + dugum.left.otel.getId() + " " + dugum.left.otel.getAd()
+                        + " (" + String.format(tr, "%,.0f ₺", dugum.left.otel.getFiyat()) + ")"
+                : "Yok (yaprak)";
+        String sagMetin = (dugum.right != null)
+                ? "#" + dugum.right.otel.getId() + " " + dugum.right.otel.getAd()
+                        + " (" + String.format(tr, "%,.0f ₺", dugum.right.otel.getFiyat()) + ")"
+                : "Yok (yaprak)";
+
+        lblBstSeciliDetay.setText("Sol Çocuk (< Daha Ucuz): " + solMetin + "    |    Sağ Çocuk (> Daha Pahalı): " + sagMetin);
     }
 
     // ==================== İŞLEM YIĞINI (LIFO STACK / GERİ AL) ====================
@@ -457,6 +775,9 @@ public class MainController {
             }
             if (rezervasyonModal.isVisible()) {
                 rezervasyonListesiniYenile();
+            }
+            if (bstModal.isVisible()) {
+                bstAgaciCiz();
             }
             bilgiGoster("İşlem Geri Alındı (LIFO)", "Son işlem başarıyla geri alındı:\n\n" + ozet);
         } else {
@@ -681,9 +1002,7 @@ public class MainController {
     }
 
     private void anaEkranKartlariniTazele() {
-        Otel[] tumOteller = otelSistemi.otelleriGetir();
-        otelleriEkranaBas(tumOteller);
-        lblSonucBilgi.setText("Toplam " + tumOteller.length + " otel listeleniyor");
+        filtreleTiklandi();
     }
 
     private void bilgiGoster(String baslik, String mesaj) {
@@ -694,7 +1013,66 @@ public class MainController {
         alert.showAndWait();
     }
 
-    // ==================== FİLTRELEME & FİYAT BST ====================
+    // ==================== ÇOKLU FİLTRELEME & FİYAT BST ====================
+
+    @FXML
+    private void gelismisFiltreAcKapat() {
+        boolean acik = !gelismisFiltreBar.isVisible();
+        gelismisFiltreBar.setVisible(acik);
+        gelismisFiltreBar.setManaged(acik);
+        btnGelismisFiltre.setText(acik ? "Gelişmiş ▴" : "Gelişmiş ▾");
+    }
+
+    private boolean gelismisFiltreAktifMi() {
+        return (cmbYildizFiltre != null && !"Tümü".equals(cmbYildizFiltre.getValue()))
+                || (cmbPuanFiltre != null && !"Tümü".equals(cmbPuanFiltre.getValue()))
+                || (cmbOzellikFiltre != null && !"Tümü".equals(cmbOzellikFiltre.getValue()))
+                || (chkSadeceMusait != null && chkSadeceMusait.isSelected())
+                || (chkSadeceUcretsizIptal != null && chkSadeceUcretsizIptal.isSelected());
+    }
+
+    private Otel[] gelismisFiltreleriUygula(Otel[] kaynak) {
+        if (kaynak == null || kaynak.length == 0 || !gelismisFiltreAktifMi()) {
+            return kaynak;
+        }
+
+        int minYildiz = 0;
+        String y = cmbYildizFiltre.getValue();
+        if ("5 Yıldız".equals(y)) minYildiz = 5;
+        else if ("4+ Yıldız".equals(y)) minYildiz = 4;
+        else if ("3+ Yıldız".equals(y)) minYildiz = 3;
+        else if ("2+ Yıldız".equals(y)) minYildiz = 2;
+
+        double minPuan = 0.0;
+        String p = cmbPuanFiltre.getValue();
+        if ("9.0+".equals(p)) minPuan = 9.0;
+        else if ("8.5+".equals(p)) minPuan = 8.5;
+        else if ("8.0+".equals(p)) minPuan = 8.0;
+        else if ("7.0+".equals(p)) minPuan = 7.0;
+
+        Locale tr = Locale.forLanguageTag("tr");
+        String ozellik = "Tümü".equals(cmbOzellikFiltre.getValue()) ? "" : cmbOzellikFiltre.getValue().toLowerCase(tr);
+        boolean sadeceMusait = chkSadeceMusait.isSelected();
+        boolean sadeceUcretsiz = chkSadeceUcretsizIptal.isSelected();
+
+        Otel[] gecici = new Otel[kaynak.length];
+        int adet = 0;
+        for (Otel o : kaynak) {
+            if (minYildiz > 0 && o.getYildiz() < minYildiz) continue;
+            if (minPuan > 0.0 && o.getPuan() < minPuan) continue;
+            if (sadeceMusait && o.getBosOdaSayisi() <= 0) continue;
+            if (sadeceUcretsiz && !o.isUcretsizIptal()) continue;
+            if (!ozellik.isEmpty()) {
+                String otelOz = (o.getOzellikler() == null) ? "" : o.getOzellikler().toLowerCase(tr);
+                if (!otelOz.contains(ozellik)) continue;
+            }
+            gecici[adet++] = o;
+        }
+
+        Otel[] sonuc = new Otel[adet];
+        System.arraycopy(gecici, 0, sonuc, 0, adet);
+        return sonuc;
+    }
 
     @FXML
     private void anaSayfayaDon() {
@@ -715,6 +1093,11 @@ public class MainController {
         txtMinFiyat.clear();
         txtMaxFiyat.clear();
         cmbSiralama.setValue(SIRA_VARSAYILAN);
+        cmbYildizFiltre.setValue("Tümü");
+        cmbPuanFiltre.setValue("Tümü");
+        cmbOzellikFiltre.setValue("Tümü");
+        chkSadeceMusait.setSelected(false);
+        chkSadeceUcretsizIptal.setSelected(false);
 
         Otel[] tumOteller = otelSistemi.otelleriGetir();
         otelleriEkranaBas(tumOteller);
@@ -781,8 +1164,10 @@ public class MainController {
             sonuclar = aranan.isEmpty() ? otelSistemi.otelleriGetir() : otelSistemi.otelleriAra(aranan);
         }
 
+        sonuclar = gelismisFiltreleriUygula(sonuclar);
         otelleriEkranaBas(sonuclar);
-        boolean filtreAktif = !aranan.isEmpty() || fiyatAraligiVar || !SIRA_VARSAYILAN.equals(siralama);
+        boolean filtreAktif = !aranan.isEmpty() || fiyatAraligiVar
+                || !SIRA_VARSAYILAN.equals(siralama) || gelismisFiltreAktifMi();
         sonucBilgisiGuncelle(sonuclar.length, filtreAktif, siralama);
     }
 
@@ -1037,7 +1422,7 @@ public class MainController {
 
     private void hoverEffect(Button btn, String normalHex, String hoverHex, double radius) {
         if (btn == null) return;
-        String baseStyle = "-fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: " + radius + "px; -fx-padding: 7px 12px;";
+        String baseStyle = "-fx-text-fill: #ffffff; -fx-font-size: 12px; -fx-font-weight: bold; -fx-background-radius: " + radius + "px; -fx-padding: 7px 11px;";
         btn.setStyle(baseStyle + "-fx-background-color: " + normalHex + ";");
         btn.setCursor(Cursor.HAND);
         btn.setOnMouseEntered(e -> btn.setStyle(baseStyle + "-fx-background-color: " + hoverHex + ";"));
@@ -1202,6 +1587,9 @@ public class MainController {
         if (silinen != null) {
             anaEkranKartlariniTazele();
             geriAlButonunuGuncelle();
+            if (bstModal.isVisible()) {
+                bstAgaciCiz();
+            }
             bilgiGoster("Otel Silindi", silinen.getAd() + " silindi.\nİşlem LIFO yığınına kaydedildi (Geri Al ile kurtarılabilir).");
         } else {
             bilgiGoster("Silinemedi", "Otel silinemedi (aktif rezervasyonu olabilir).");
@@ -1319,6 +1707,9 @@ public class MainController {
                 otelEkleModal.setVisible(false);
                 filtreSifirla();
                 geriAlButonunuGuncelle();
+                if (bstModal.isVisible()) {
+                    bstAgaciCiz();
+                }
                 bilgiGoster(guncellemeMi ? "Otel Güncellendi" : "Otel Eklendi",
                         ad + (guncellemeMi ? " başarıyla güncellendi." : " sisteme eklendi.")
                                 + "\nİşlem LIFO yığınına kaydedildi.");

@@ -16,14 +16,20 @@ public class Dogrulama {
         if (kullaniciAdi.length() < 4 || kullaniciAdi.length() > 20) {
             return "Kullanıcı adı 4 ile 20 karakter arasında olmalıdır.";
         }
-        if (!Character.isLetter(kullaniciAdi.charAt(0))) {
-            return "Kullanıcı adı bir harf ile başlamalıdır.";
+        if (!Character.isLowerCase(kullaniciAdi.charAt(0))) {
+            return "Kullanıcı adı küçük harf ile başlamalıdır.";
+        }
+        if (kullaniciAdi.endsWith(".") || kullaniciAdi.contains("..")) {
+            return "Kullanıcı adı nokta (.) ile bitemez ve art arda nokta içeremez.";
         }
 
         for (int i = 0; i < kullaniciAdi.length(); i++) {
             char c = kullaniciAdi.charAt(i);
-            if (!(Character.isLetterOrDigit(c) || c == '_')) {
-                return "Kullanıcı adı yalnızca harf, rakam ve alt çizgi (_) içerebilir.";
+            if (Character.isUpperCase(c)) {
+                return "Kullanıcı adı büyük harf içeremez.";
+            }
+            if (!(Character.isLowerCase(c) || Character.isDigit(c) || c == '_' || c == '.')) {
+                return "Kullanıcı adı yalnızca küçük harf, rakam, nokta (.) ve alt çizgi (_) içerebilir.";
             }
         }
         return null;

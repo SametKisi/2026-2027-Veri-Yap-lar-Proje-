@@ -9,6 +9,7 @@ import backend.veriyapilari.IslemYigini;
 import backend.veriyapilari.OtelBagliListe;
 import backend.veriyapilari.OtelNode;
 import backend.veriyapilari.RezervasyonKuyrugu;
+import backend.veriyapilari.TreeNode;
 
 public class OtelSistemi {
 
@@ -472,5 +473,17 @@ public class OtelSistemi {
 
     public boolean geriAlinabilirMi() {
         return !islemYigini.bosMu();
+    }
+
+    public TreeNode getFiyatBstKok() {
+        return bst.getKok();
+    }
+
+    public int getFiyatBstYukseklik() {
+        return bst.yukseklik();
+    }
+
+    public int getFiyatBstElemanSayisi() {
+        return bst.getElemanSayisi();
     }
 }

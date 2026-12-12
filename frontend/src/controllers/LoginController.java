@@ -16,6 +16,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import java.util.Locale;
+import javafx.scene.control.TextFormatter;
 
 public class LoginController {
 
@@ -37,6 +39,15 @@ public class LoginController {
     public void initialize() {
         if (hataLabel != null) {
             hataLabel.setText("");
+        }
+        if (Eposta != null && kullaniciAdiField != null) {
+            kullaniciAdiField.setTextFormatter(new TextFormatter<>(change -> {
+                String metin = change.getText();
+                if (metin != null && !metin.isEmpty()) {
+                    change.setText(metin.replace(" ", "").toLowerCase(Locale.forLanguageTag("tr")));
+                }
+                return change;
+            }));
         }
     }
 

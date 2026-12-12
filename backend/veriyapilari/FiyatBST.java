@@ -202,4 +202,8 @@ public class FiyatBST {
     public void temizle() {
         kok = null;
     }
+
+    public TreeNode getKok() {
+        return kok;
+    }
 }

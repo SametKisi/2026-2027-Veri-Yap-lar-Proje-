@@ -1,5 +1,7 @@
 package backend.service;
 
+import java.util.Locale;
+
 import backend.file.KullaniciDosyaYoneticisi;
 import backend.model.Kullanici;
 import backend.veriyapilari.KullaniciListesi;
@@ -168,7 +170,12 @@ public class KullaniciSistemi {
             return null;
         }
 
-        Kullanici bulunan = liste.girisKimligiIleBul(kullaniciAdiVeyaEposta.trim());
+        String temiz = kullaniciAdiVeyaEposta.trim();
+        Kullanici bulunan = liste.girisKimligiIleBul(temiz);
+        if (bulunan == null) {
+            bulunan = liste.girisKimligiIleBul(temiz.toLowerCase(Locale.ENGLISH));
+        }
+
         if (bulunan != null && bulunan.getSifre().equals(sifre)) {
             this.aktifKullanici = bulunan;
             return bulunan;
