@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -74,10 +75,13 @@ public class MainController {
 
     private static final double KART_GENISLIK = 280.0;
     private static final double KART_RESIM_YUKSEKLIK = 165.0;
+    private static final int EK_GALERI_MAX = 3;
 
     private final SistemContext context = SistemContext.getInstance();
     private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
+    @FXML private StackPane kokStackPane;
+    @FXML private ImageView imgArkaPlan;
     @FXML private BorderPane anaBorderPane;
     @FXML private FlowPane odaKartlariPane;
     @FXML private VBox dropdown;
@@ -136,7 +140,7 @@ public class MainController {
     @FXML private Button btnModalGeriAl;
     @FXML private VBox islemListeKutusu;
 
-    // 14 Alanlı Otel Ekle / Güncelle Modal
+    // 14 Alanlı Otel Ekle / Güncelle + Ek Galeri Modal
     @FXML private StackPane otelEkleModal;
     @FXML private Label lblOtelModalBaslik;
     @FXML private TextField txtYeniOtelAd;
@@ -150,6 +154,9 @@ public class MainController {
     @FXML private TextField txtYeniOtelYorum;
     @FXML private TextField txtYeniOtelGorsel;
     @FXML private CheckBox chkYeniOtelUcretsizIptal;
+    @FXML private Label lblModalGaleriBaslik;
+    @FXML private Button btnEkFotoEkle;
+    @FXML private HBox modalGaleriKutusu;
     @FXML private TextField txtYeniOtelOzellikler;
     @FXML private TextArea txtYeniOtelAciklama;
     @FXML private Label lblOtelEkleHata;
@@ -160,6 +167,10 @@ public class MainController {
     private String aktifRezFiltresi = REZ_FILTRE_TUMU;
     private Integer duzenlenenOtelId = null;
 
+    // Modal Ek Galeri Fotoğrafları (Kaydet/Güncelle'de diske yazılır)
+    private final File[] modalEkGorseller = new File[EK_GALERI_MAX];
+    private String duzenlenenEskiTabanAd = null;
+
     // BST Görselleştirme Durumu
     private double bstZoom = 1.0;
     private Double bstVurguMin = null;
@@ -169,6 +180,8 @@ public class MainController {
     @FXML
     public void initialize() {
         anaListeGorunumu = anaBorderPane.getCenter();
+        arkaPlanGorseliniYukle();
+
         hoverEffect(btnFiltrele, "#1d4ed8", "#2563eb", 8);
         hoverEffect(btnSifirla, "#334155", "#475569", 8);
         hoverEffect(btnKaydet, "#16a34a", "#22c55e", 6);
@@ -234,6 +247,62 @@ public class MainController {
         otelleriEkranaBas(tumOteller);
         sonucBilgisiGuncelle(tumOteller.length, false, SIRA_VARSAYILAN);
         geriAlButonunuGuncelle();
+    }
+
+    private void arkaPlanGorseliniYukle() {
+        if (imgArkaPlan == null || kokStackPane == null) return;
+
+        Image arkaPlan = null;
+        String[] kaynaklar = { "../assets/arkaplan.jpg", "../assets/arkaplan.png", "../assets/arkaplan.jpeg" };
+        for (String yol : kaynaklar) {
+            try {
+                InputStream is = getClass().getResourceAsStream(yol);
+                if (is != null) {
+                    arkaPlan = new Image(is);
+                    break;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        if (arkaPlan == null || arkaPlan.isError()) {
+            File[] dosyalar = {
+                new File("frontend/src/assets/arkaplan.jpg"),
+                new File("frontend/src/assets/arkaplan.png"),
+                new File("gorseller/arkaplan.jpg"),
+                new File("gorseller/arkaplan.png")
+            };
+            for (File f : dosyalar) {
+                if (f.exists() && f.isFile()) {
+                    arkaPlan = new Image(f.toURI().toString());
+                    break;
+                }
+            }
+        }
+
+        if (arkaPlan == null || arkaPlan.isError()) {
+            imgArkaPlan.setVisible(false);
+            return;
+        }
+
+        final Image secilen = arkaPlan;
+        imgArkaPlan.setImage(secilen);
+        imgArkaPlan.setPreserveRatio(false);
+        imgArkaPlan.setLayoutX(0);
+        imgArkaPlan.setLayoutY(0);
+        imgArkaPlan.fitWidthProperty().bind(kokStackPane.widthProperty());
+        imgArkaPlan.fitHeightProperty().bind(kokStackPane.heightProperty());
+
+        Runnable kirp = () -> {
+            double w = kokStackPane.getWidth();
+            double h = kokStackPane.getHeight();
+            if (w > 0 && h > 0) {
+                viewportUygula(imgArkaPlan, secilen, w, h);
+            }
+        };
+        kokStackPane.widthProperty().addListener((obs, e, y) -> kirp.run());
+        kokStackPane.heightProperty().addListener((obs, e, y) -> kirp.run());
+        kirp.run();
     }
 
     public static String puanRozetStili(double puan, double fontPx, String paddingCss) {
@@ -934,7 +1003,7 @@ public class MainController {
                 + "  |  " + r.getOda()
                 + " (" + r.getKisiSayisi() + " kişi)"
                 + "  |  Tarih: " + tarihMetin);
-        lblAlt.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        lblAlt.setStyle("-fx-text-fill: #cbd5e1; -fx-font-size: 12px;");
         lblAlt.setWrapText(true);
 
         bilgi.getChildren().addAll(ust, lblAlt);
@@ -1202,7 +1271,7 @@ public class MainController {
     }
 
     private void sonucBilgisiGuncelle(int adet, boolean filtreAktif, String siralama) {
-        lblSonucBilgi.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px; -fx-font-weight: bold;");
+        lblSonucBilgi.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 13px; -fx-font-weight: bold;");
         if (!filtreAktif) {
             lblSonucBilgi.setText("Toplam " + adet + " otel listeleniyor");
         } else {
@@ -1218,7 +1287,7 @@ public class MainController {
 
         if (oteller == null || oteller.length == 0) {
             Label bos = new Label("Arama kriterlerine uygun otel bulunamadı.");
-            bos.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 30px;");
+            bos.setStyle("-fx-text-fill: #e2e8f0; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 30px;");
             odaKartlariPane.getChildren().add(bos);
             return;
         }
@@ -1304,7 +1373,7 @@ public class MainController {
     private VBox otelKartiOlustur(Otel otel) {
         VBox kart = new VBox(8);
         kart.setPrefWidth(KART_GENISLIK);
-        kart.setStyle("-fx-background-color: #1e293b; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;");
+        kart.setStyle("-fx-background-color: rgba(30, 41, 59, 0.94); -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;");
 
         StackPane resimKutu = new StackPane();
         resimKutu.setPrefSize(KART_GENISLIK, KART_RESIM_YUKSEKLIK);
@@ -1346,7 +1415,7 @@ public class MainController {
         konumSatiri.setAlignment(Pos.CENTER_LEFT);
         String ilce = (otel.getIlce() != null && !otel.getIlce().isEmpty()) ? ", " + otel.getIlce() : "";
         Label lblKonum = new Label(otel.getSehir() + ilce);
-        lblKonum.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        lblKonum.setStyle("-fx-text-fill: #cbd5e1; -fx-font-size: 12px;");
 
         Region rKonum = new Region();
         HBox.setHgrow(rKonum, Priority.ALWAYS);
@@ -1372,6 +1441,10 @@ public class MainController {
         if (otel.isUcretsizIptal()) {
             Label lblIptal = new Label("• Ücretsiz İptal");
             lblIptal.setStyle("-fx-text-fill: #4ade80; -fx-font-size: 11px; -fx-font-weight: bold;");
+            durumSatiri.getChildren().add(lblIptal);
+        } else {
+            Label lblIptal = new Label("• Koşullu İptal");
+            lblIptal.setStyle("-fx-text-fill: #fca5a5; -fx-font-size: 11px; -fx-font-weight: bold;");
             durumSatiri.getChildren().add(lblIptal);
         }
 
@@ -1453,11 +1526,11 @@ public class MainController {
     }
 
     private void kartHoverEkle(VBox kart, Node gorsel) {
-        Border normalBorder = new Border(new BorderStroke(Color.web("#2d3240"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
+        Border normalBorder = new Border(new BorderStroke(Color.web("#334155"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
         Border hoverBorder = new Border(new BorderStroke(Color.web("#38bdf8"), BorderStrokeStyle.SOLID, new CornerRadii(12), new BorderWidths(1)));
 
-        String normalBg = "-fx-background-color: #1e293b; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
-        String hoverBg = "-fx-background-color: #243247; -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
+        String normalBg = "-fx-background-color: rgba(30, 41, 59, 0.94); -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
+        String hoverBg = "-fx-background-color: rgba(36, 50, 71, 0.98); -fx-background-radius: 12px; -fx-padding: 0 0 12px 0;";
 
         ScaleTransition buyut = new ScaleTransition(Duration.millis(220), gorsel);
         buyut.setToX(1.05);
@@ -1501,7 +1574,236 @@ public class MainController {
         }
     }
 
-    // ==================== ADMİN: 14 ALANLI OTEL EKLE / DÜZENLE / SİL ====================
+    // ==================== ADMİN: 14 ALANLI OTEL EKLE / DÜZENLE / SİL & EK GALERİ ====================
+
+    private void modalGaleriTemizle() {
+        for (int i = 0; i < EK_GALERI_MAX; i++) {
+            modalEkGorseller[i] = null;
+        }
+        duzenlenenEskiTabanAd = null;
+        modalGaleriOnizlemeYenile();
+    }
+
+    private void mevcutEkGaleriyiYukle(Otel otel) {
+        for (int i = 0; i < EK_GALERI_MAX; i++) {
+            modalEkGorseller[i] = null;
+        }
+        duzenlenenEskiTabanAd = tabanAdBul(otel.getGorsel(), otel.getId());
+
+        String[] uzantilar = { ".jpg", ".jpeg", ".png" };
+        int indeks = 0;
+        for (int ekNo = 2; ekNo <= 4 && indeks < EK_GALERI_MAX; ekNo++) {
+            for (String uz : uzantilar) {
+                File aday = new File("gorseller", duzenlenenEskiTabanAd + "_" + ekNo + uz);
+                if (aday.exists() && aday.isFile()) {
+                    modalEkGorseller[indeks++] = aday;
+                    break;
+                }
+            }
+        }
+        modalGaleriOnizlemeYenile();
+    }
+
+    private int modalGaleriAdet() {
+        int adet = 0;
+        for (int i = 0; i < EK_GALERI_MAX; i++) {
+            if (modalEkGorseller[i] != null) adet++;
+        }
+        return adet;
+    }
+
+    private void modalGaleriOnizlemeYenile() {
+        if (modalGaleriKutusu == null) return;
+        modalGaleriKutusu.getChildren().clear();
+
+        int adet = modalGaleriAdet();
+        if (lblModalGaleriBaslik != null) {
+            lblModalGaleriBaslik.setText("Ek Galeri Fotoğrafları (" + adet + " / " + EK_GALERI_MAX + ")");
+        }
+        if (btnEkFotoEkle != null) {
+            boolean dolu = adet >= EK_GALERI_MAX;
+            btnEkFotoEkle.setDisable(dolu);
+            btnEkFotoEkle.setOpacity(dolu ? 0.5 : 1.0);
+        }
+
+        if (adet == 0) {
+            Label bos = new Label("Bu otele henüz ek fotoğraf eklenmedi. Eklediğiniz fotoğraflar detay sayfasındaki galeride görünür.");
+            bos.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11.5px;");
+            bos.setWrapText(true);
+            modalGaleriKutusu.getChildren().add(bos);
+            return;
+        }
+
+        for (int i = 0; i < adet; i++) {
+            final int slot = i;
+            File dosya = modalEkGorseller[i];
+            if (dosya == null) continue;
+
+            StackPane kutu = new StackPane();
+            kutu.setPrefSize(116, 72);
+            kutu.setMinSize(116, 72);
+            kutu.setMaxSize(116, 72);
+            kutu.setStyle("-fx-background-color: #1e293b; -fx-background-radius: 8px; -fx-border-color: #475569; -fx-border-radius: 8px;");
+
+            ImageView iv = new ImageView();
+            iv.setFitWidth(112);
+            iv.setFitHeight(68);
+            iv.setPreserveRatio(false);
+            iv.setSmooth(true);
+            try (InputStream is = Files.newInputStream(dosya.toPath())) {
+                Image img = new Image(is, 240, 0, true, true);
+                if (!img.isError()) {
+                    iv.setImage(img);
+                    viewportUygula(iv, img, 112, 68);
+                }
+            } catch (Exception ignored) {
+            }
+
+            Rectangle clip = new Rectangle(112, 68);
+            clip.setArcWidth(12);
+            clip.setArcHeight(12);
+            iv.setClip(clip);
+
+            Label lblNo = new Label("#" + (i + 2));
+            lblNo.setStyle("-fx-background-color: rgba(15, 23, 42, 0.85); -fx-text-fill: #f8fafc; -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 2px 6px; -fx-background-radius: 5px;");
+            StackPane.setAlignment(lblNo, Pos.BOTTOM_LEFT);
+            StackPane.setMargin(lblNo, new Insets(0, 0, 4, 4));
+
+            Button btnKaldir = new Button("✕");
+            btnKaldir.setCursor(Cursor.HAND);
+            btnKaldir.setStyle("-fx-background-color: rgba(185, 28, 28, 0.92); -fx-text-fill: white; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 50; -fx-min-width: 20px; -fx-min-height: 20px; -fx-padding: 0;");
+            btnKaldir.setOnAction(e -> ekGaleriGorselKaldir(slot));
+            StackPane.setAlignment(btnKaldir, Pos.TOP_RIGHT);
+            StackPane.setMargin(btnKaldir, new Insets(4, 4, 0, 0));
+
+            kutu.getChildren().addAll(iv, lblNo, btnKaldir);
+            Tooltip.install(kutu, new Tooltip(dosya.getName()));
+            modalGaleriKutusu.getChildren().add(kutu);
+        }
+    }
+
+    @FXML
+    private void ekGaleriGorselSec() {
+        if (!context.adminOturumuAcikMi()) return;
+
+        int mevcutAdet = modalGaleriAdet();
+        if (mevcutAdet >= EK_GALERI_MAX) {
+            lblOtelEkleHata.setText("Bir otele en fazla " + EK_GALERI_MAX + " ek galeri fotoğrafı ekleyebilirsiniz.");
+            return;
+        }
+
+        FileChooser secici = new FileChooser();
+        secici.setTitle("Ek Galeri Fotoğrafı Seç (En fazla " + (EK_GALERI_MAX - mevcutAdet) + " adet)");
+        secici.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Görsel Dosyaları (*.jpg, *.jpeg, *.png)", "*.jpg", "*.jpeg", "*.png")
+        );
+
+        List<File> secilenler = secici.showOpenMultipleDialog(anaBorderPane.getScene().getWindow());
+        if (secilenler == null || secilenler.isEmpty()) return;
+
+        int sira = mevcutAdet;
+        for (File f : secilenler) {
+            if (sira >= EK_GALERI_MAX) break;
+            if (f != null && f.exists() && f.isFile()) {
+                modalEkGorseller[sira++] = f;
+            }
+        }
+
+        lblOtelEkleHata.setText("");
+        modalGaleriOnizlemeYenile();
+    }
+
+    private void ekGaleriGorselKaldir(int indeks) {
+        if (indeks < 0 || indeks >= EK_GALERI_MAX) return;
+        for (int i = indeks; i < EK_GALERI_MAX - 1; i++) {
+            modalEkGorseller[i] = modalEkGorseller[i + 1];
+        }
+        modalEkGorseller[EK_GALERI_MAX - 1] = null;
+        modalGaleriOnizlemeYenile();
+    }
+
+    private String tabanAdBul(String gorselAdi, int otelId) {
+        if (gorselAdi != null && !gorselAdi.trim().isEmpty()) {
+            String temiz = gorselAdi.trim();
+            int nokta = temiz.lastIndexOf('.');
+            String taban = (nokta > 0) ? temiz.substring(0, nokta) : temiz;
+            if (!taban.isEmpty()) return taban;
+        }
+        return "otel_" + otelId;
+    }
+
+    private String dosyaUzantisiGetir(String dosyaAdi) {
+        if (dosyaAdi != null) {
+            String kucuk = dosyaAdi.toLowerCase(Locale.ROOT);
+            if (kucuk.endsWith(".png")) return ".png";
+            if (kucuk.endsWith(".jpeg")) return ".jpeg";
+        }
+        return ".jpg";
+    }
+
+    private boolean baskaOtelTabaniKullaniyorMu(String tabanAd, int haricOtelId) {
+        Otel[] tumOteller = otelSistemi.otelleriGetir();
+        if (tumOteller == null) return false;
+        for (Otel o : tumOteller) {
+            if (o == null || o.getId() == haricOtelId) continue;
+            if (tabanAd.equalsIgnoreCase(tabanAdBul(o.getGorsel(), o.getId()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void tabanEkDosyalariniSil(File klasor, String tabanAd) {
+        if (tabanAd == null || tabanAd.isEmpty()) return;
+        String[] uzantilar = { ".jpg", ".jpeg", ".png" };
+        for (int ekNo = 2; ekNo <= 4; ekNo++) {
+            for (String uz : uzantilar) {
+                File f = new File(klasor, tabanAd + "_" + ekNo + uz);
+                try {
+                    Files.deleteIfExists(f.toPath());
+                } catch (IOException ignored) {
+                }
+            }
+        }
+    }
+
+    private void ekGaleriDosyalariniKaydet(int otelId, String yeniGorselAdi) {
+        try {
+            File hedefKlasor = new File("gorseller");
+            if (!hedefKlasor.exists()) {
+                hedefKlasor.mkdirs();
+            }
+
+            // Önce tüm seçili dosyaları belleğe al (yeniden sıralama/isim çakışmasında veri kaybı olmasın)
+            byte[][] icerikler = new byte[EK_GALERI_MAX][];
+            String[] uzantilar = new String[EK_GALERI_MAX];
+            int adet = 0;
+            for (int i = 0; i < EK_GALERI_MAX; i++) {
+                File f = modalEkGorseller[i];
+                if (f != null && f.exists() && f.isFile()) {
+                    icerikler[adet] = Files.readAllBytes(f.toPath());
+                    uzantilar[adet] = dosyaUzantisiGetir(f.getName());
+                    adet++;
+                }
+            }
+
+            String hedefTaban = tabanAdBul(yeniGorselAdi, otelId);
+            tabanEkDosyalariniSil(hedefKlasor, hedefTaban);
+
+            if (duzenlenenEskiTabanAd != null
+                    && !duzenlenenEskiTabanAd.equalsIgnoreCase(hedefTaban)
+                    && !baskaOtelTabaniKullaniyorMu(duzenlenenEskiTabanAd, otelId)) {
+                tabanEkDosyalariniSil(hedefKlasor, duzenlenenEskiTabanAd);
+            }
+
+            for (int i = 0; i < adet; i++) {
+                Path hedef = hedefKlasor.toPath().resolve(hedefTaban + "_" + (i + 2) + uzantilar[i]);
+                Files.write(hedef, icerikler[i]);
+            }
+        } catch (IOException e) {
+            bilgiGoster("Galeri Kayıt Uyarısı", "Otel kaydedildi ancak ek galeri fotoğrafları yazılırken hata oluştu: " + e.getMessage());
+        }
+    }
 
     @FXML
     private void otelEkleAc() {
@@ -1526,6 +1828,7 @@ public class MainController {
         txtYeniOtelOzellikler.setText("Wi-Fi,Klima,Kahvaltı");
         txtYeniOtelAciklama.clear();
         lblOtelEkleHata.setText("");
+        modalGaleriTemizle();
 
         otelEkleModal.setVisible(true);
     }
@@ -1559,6 +1862,7 @@ public class MainController {
         txtYeniOtelOzellikler.setText(otel.getOzellikler() == null ? "" : otel.getOzellikler());
         txtYeniOtelAciklama.setText(otel.getAciklama() == null ? "" : otel.getAciklama());
         lblOtelEkleHata.setText("");
+        mevcutEkGaleriyiYukle(otel);
 
         otelEkleModal.setVisible(true);
     }
@@ -1601,7 +1905,7 @@ public class MainController {
         if (!context.adminOturumuAcikMi()) return;
 
         FileChooser secici = new FileChooser();
-        secici.setTitle("Otel Fotoğrafı Seç");
+        secici.setTitle("Otel Kapak Fotoğrafı Seç");
         secici.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Görsel Dosyaları (*.jpg, *.jpeg, *.png)", "*.jpg", "*.jpeg", "*.png")
         );
@@ -1632,6 +1936,7 @@ public class MainController {
     @FXML
     private void otelEkleKapat() {
         duzenlenenOtelId = null;
+        modalGaleriTemizle();
         otelEkleModal.setVisible(false);
     }
 
@@ -1691,19 +1996,28 @@ public class MainController {
                 return;
             }
 
+            boolean guncellemeMi = (duzenlenenOtelId != null);
+            Integer hedefOtelId = duzenlenenOtelId;
             boolean basarili;
-            if (duzenlenenOtelId == null) {
+
+            if (!guncellemeMi) {
                 Otel eklenen = otelSistemi.otelEkle(ad, sehir, ilce, fiyat, odaSayisi, yildiz,
                         puan, yorumSayisi, tur, ucretsizIptal, ozellikler, aciklama, gorsel);
                 basarili = (eklenen != null);
+                if (basarili) {
+                    hedefOtelId = eklenen.getId();
+                }
             } else {
                 basarili = otelSistemi.otelGuncelle(duzenlenenOtelId, ad, sehir, ilce, fiyat, odaSayisi,
                         yildiz, puan, yorumSayisi, tur, ucretsizIptal, ozellikler, aciklama, gorsel);
             }
 
             if (basarili) {
-                boolean guncellemeMi = (duzenlenenOtelId != null);
+                if (hedefOtelId != null) {
+                    ekGaleriDosyalariniKaydet(hedefOtelId, gorsel);
+                }
                 duzenlenenOtelId = null;
+                modalGaleriTemizle();
                 otelEkleModal.setVisible(false);
                 filtreSifirla();
                 geriAlButonunuGuncelle();

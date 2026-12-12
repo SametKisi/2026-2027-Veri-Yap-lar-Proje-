@@ -17,9 +17,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.TextFlow?>
 
-<ScrollPane fitToWidth="true" prefHeight="700.0" prefWidth="1280.0" style="-fx-background: #16181f; -fx-background-color: #16181f; -fx-font-family: 'Segoe UI', 'Arial', sans-serif;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.DetayController">
+<ScrollPane fitToWidth="true" prefHeight="700.0" prefWidth="1280.0" style="-fx-background: transparent; -fx-background-color: transparent; -fx-border-width: 0; -fx-font-family: 'Segoe UI', 'Arial', sans-serif;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="frontend.src.controllers.DetayController">
    <content>
-      <VBox alignment="TOP_CENTER" style="-fx-background-color: #16181f;">
+      <VBox alignment="TOP_CENTER" style="-fx-background-color: transparent;">
          <padding>
             <Insets bottom="32.0" left="24.0" right="24.0" top="20.0" />
          </padding>
@@ -37,25 +37,49 @@
                      </children>
                   </HBox>
 
-                  <!-- Ana 2 Sütun: Sol = Tam Dolgun Görsel + Otel Bilgileri, Sağ = Rezervasyon Formu -->
+                  <!-- Ana 2 Sütun: Sol = Galeri + Otel Bilgileri, Sağ = Rezervasyon Formu -->
                   <HBox alignment="TOP_CENTER" spacing="22.0">
                      <children>
                         <!-- SOL SÜTUN -->
-                        <VBox minWidth="520.0" spacing="18.0" HBox.hgrow="ALWAYS">
+                        <VBox minWidth="520.0" spacing="14.0" HBox.hgrow="ALWAYS">
                            <children>
-                              <!-- Orantılı Kırpılan Boşluksuz Otel Fotoğrafı -->
-                              <StackPane fx:id="resimKapsayici" maxHeight="360.0" minHeight="320.0" prefHeight="350.0" style="-fx-background-color: #1e232e; -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-radius: 14px; -fx-border-width: 1px;">
+                              <!-- Ana Fotoğraf + İleri/Geri Okları + Sayaç -->
+                              <StackPane fx:id="resimKapsayici" maxHeight="360.0" minHeight="320.0" prefHeight="350.0" style="-fx-background-color: rgba(30, 35, 46, 0.94); -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-radius: 14px; -fx-border-width: 1px;">
                                  <children>
                                     <ImageView fx:id="imgDetayOtel" pickOnBounds="true" smooth="true">
                                        <image>
                                           <Image url="@../assets/otel.png" />
                                        </image>
                                     </ImageView>
+                                    <Button fx:id="btnOncekiFoto" mnemonicParsing="false" onAction="#oncekiFoto" style="-fx-background-color: rgba(15, 23, 42, 0.78); -fx-text-fill: #f8fafc; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 50; -fx-min-width: 36px; -fx-min-height: 36px; -fx-border-color: #475569; -fx-border-radius: 50;" text="‹" StackPane.alignment="CENTER_LEFT">
+                                       <StackPane.margin>
+                                          <Insets left="12.0" />
+                                       </StackPane.margin>
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
+                                    </Button>
+                                    <Button fx:id="btnSonrakiFoto" mnemonicParsing="false" onAction="#sonrakiFoto" style="-fx-background-color: rgba(15, 23, 42, 0.78); -fx-text-fill: #f8fafc; -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 50; -fx-min-width: 36px; -fx-min-height: 36px; -fx-border-color: #475569; -fx-border-radius: 50;" text="›" StackPane.alignment="CENTER_RIGHT">
+                                       <StackPane.margin>
+                                          <Insets right="12.0" />
+                                       </StackPane.margin>
+                                       <cursor>
+                                          <Cursor fx:constant="HAND" />
+                                       </cursor>
+                                    </Button>
+                                    <Label fx:id="lblFotoSayac" style="-fx-background-color: rgba(15, 23, 42, 0.82); -fx-text-fill: #f8fafc; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4px 10px; -fx-background-radius: 12px;" text="1 / 4" StackPane.alignment="BOTTOM_RIGHT">
+                                       <StackPane.margin>
+                                          <Insets bottom="10.0" right="12.0" />
+                                       </StackPane.margin>
+                                    </Label>
                                  </children>
                               </StackPane>
 
+                              <!-- Tıklanabilir Ek Fotoğraflar (Küçük Galeri Şeridi) -->
+                              <HBox fx:id="galeriKucukResimler" alignment="CENTER_LEFT" spacing="10.0" />
+
                               <!-- Otel Bilgileri Kartı (14 Alan) -->
-                              <VBox spacing="14.0" style="-fx-background-color: #1e232e; -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 14px; -fx-padding: 22px;">
+                              <VBox spacing="14.0" style="-fx-background-color: rgba(30, 35, 46, 0.94); -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 14px; -fx-padding: 22px;">
                                  <children>
                                     <HBox alignment="CENTER_LEFT" spacing="12.0">
                                        <children>
@@ -67,7 +91,7 @@
 
                                     <HBox alignment="CENTER_LEFT" spacing="12.0">
                                        <children>
-                                          <Label fx:id="lblKonumVeTur" style="-fx-font-size: 14px; -fx-text-fill: #94a3b8;" text="Şehir, İlçe • Otel" />
+                                          <Label fx:id="lblKonumVeTur" style="-fx-font-size: 14px; -fx-text-fill: #cbd5e1;" text="Şehir, İlçe • Otel" />
                                           <Region HBox.hgrow="ALWAYS" />
                                           <Label fx:id="lblPuanVeYorum" minWidth="-Infinity" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 5px 10px; -fx-background-radius: 6px;" text="9.0 / 10 (0 yorum)" />
                                        </children>
@@ -99,7 +123,7 @@
                         </VBox>
 
                         <!-- SAĞ SÜTUN: Rezervasyon Formu -->
-                        <VBox minWidth="380.0" prefWidth="410.0" spacing="13.0" style="-fx-background-color: #1e232e; -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 14px; -fx-padding: 22px;">
+                        <VBox minWidth="380.0" prefWidth="410.0" spacing="13.0" style="-fx-background-color: rgba(30, 35, 46, 0.94); -fx-background-radius: 14px; -fx-border-color: #323949; -fx-border-width: 1px; -fx-border-radius: 14px; -fx-padding: 22px;">
                            <children>
                               <HBox alignment="CENTER_LEFT">
                                  <children>
@@ -111,15 +135,15 @@
 
                               <VBox spacing="4.0">
                                  <children>
-                                    <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Müşteri Adı Soyadı" />
-                                    <TextField fx:id="txtMusteriAdi" promptText="Adınız ve soyadınız" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 9px;" />
+                                    <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Müşteri Adı Soyadı" />
+                                    <TextField fx:id="txtMusteriAdi" promptText="Adınız ve soyadınız" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #94a3b8; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 9px;" />
                                  </children>
                               </VBox>
 
                               <VBox spacing="4.0">
                                  <children>
-                                    <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Telefon Numarası (11 Hane)" />
-                                    <TextField fx:id="txtTelefon" promptText="05XXXXXXXXX" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #64748b; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 9px;" />
+                                    <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Telefon Numarası (11 Hane)" />
+                                    <TextField fx:id="txtTelefon" promptText="05XXXXXXXXX" style="-fx-background-color: #0f172a; -fx-text-fill: #f8fafc; -fx-prompt-text-fill: #94a3b8; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 9px;" />
                                  </children>
                               </VBox>
 
@@ -127,13 +151,13 @@
                                  <children>
                                     <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Oda Tipi" />
+                                          <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Oda Tipi" />
                                           <ComboBox fx:id="cmbOdaTipi" maxWidth="Infinity" promptText="Seçiniz" style="-fx-background-color: #0f172a; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 2px;" />
                                        </children>
                                     </VBox>
                                     <VBox prefWidth="135.0" spacing="4.0">
                                        <children>
-                                          <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Kişi Sayısı" />
+                                          <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Kişi Sayısı" />
                                           <ComboBox fx:id="cmbKisiSayisi" maxWidth="Infinity" promptText="Seçiniz" style="-fx-background-color: #0f172a; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px; -fx-padding: 2px;" />
                                        </children>
                                     </VBox>
@@ -145,13 +169,13 @@
                                  <children>
                                     <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Giriş Tarihi" />
+                                          <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Giriş Tarihi" />
                                           <DatePicker fx:id="dpGirisTarihi" maxWidth="Infinity" promptText="Giriş" style="-fx-background-color: #0f172a; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px;" />
                                        </children>
                                     </VBox>
                                     <VBox spacing="4.0" HBox.hgrow="ALWAYS">
                                        <children>
-                                          <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;" text="Çıkış Tarihi" />
+                                          <Label style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px; -fx-font-weight: bold;" text="Çıkış Tarihi" />
                                           <DatePicker fx:id="dpCikisTarihi" maxWidth="Infinity" promptText="Çıkış" style="-fx-background-color: #0f172a; -fx-border-color: #334155; -fx-border-radius: 6px; -fx-background-radius: 6px;" />
                                        </children>
                                     </VBox>
@@ -164,7 +188,7 @@
                                     <VBox spacing="2.0">
                                        <children>
                                           <Label fx:id="lblGeceBilgi" style="-fx-text-fill: #e2e8f0; -fx-font-size: 13px; -fx-font-weight: bold;" text="1 Gece Konaklama" />
-                                          <Label style="-fx-text-fill: #64748b; -fx-font-size: 11px;" text="Vergiler dahil tahmini toplam" />
+                                          <Label style="-fx-text-fill: #94a3b8; -fx-font-size: 11px;" text="Vergiler dahil tahmini toplam" />
                                        </children>
                                     </VBox>
                                     <Region HBox.hgrow="ALWAYS" />
