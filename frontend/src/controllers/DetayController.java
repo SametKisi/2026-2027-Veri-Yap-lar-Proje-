@@ -42,6 +42,7 @@ public class DetayController {
     private static final int GALERI_MAX = 4;
     private static final double KUCUK_RESIM_W = 116.0;
     private static final double KUCUK_RESIM_H = 72.0;
+    private static final int MAX_KONAKLAMA_GECE = 30;
 
     private final SistemContext context = SistemContext.getInstance();
     private final OtelSistemi otelSistemi = context.getOtelSistemi();
@@ -180,14 +181,12 @@ public class DetayController {
         galeriAdet = 0;
         aktifGaleriIndeks = 0;
 
-        // 1) Otelin kendi ana fotoğrafı
         String anaGorsel = (otel.getGorsel() == null) ? "" : otel.getGorsel().trim();
         Image anaImg = tekGorselYukle(anaGorsel);
         if (anaImg != null) {
             galeriGorselleri[galeriAdet++] = anaImg;
         }
 
-        // 2) Yalnızca bu otele ait ek fotoğraflar varsa yükle (Örn: otel_1_2.jpg, otel_1_3.jpg, otel_1_4.jpg)
         String tabanAd = uzantiSil(anaGorsel);
         if (tabanAd.isEmpty()) {
             tabanAd = "otel_" + otel.getId();
@@ -426,6 +425,10 @@ public class DetayController {
         cmbKisiSayisi.setValue("2 Kişi");
         koyuComboStilUygula(cmbKisiSayisi);
 
+        // Tarih kutularına rastgele metin girişini engelle, sadece takvimden seçilsin
+        dpGirisTarihi.setEditable(false);
+        dpCikisTarihi.setEditable(false);
+
         // Varsayılan tarihler: Giriş = Yarın, Çıkış = 2 gün sonra (1 gece)
         LocalDate yarin = LocalDate.now().plusDays(1);
         dpGirisTarihi.setValue(yarin);
@@ -451,13 +454,10 @@ public class DetayController {
 
         hatayiTemizle();
 
-        // Giriş yapan kullanıcı bilgilerini forma otomatik doldur
+        // Giriş yapan kullanıcının telefon bilgisini otomatik doldur; Ad Soyad serbestçe girilsin
         Kullanici aktif = context.getAktifKullanici();
-        if (aktif != null) {
-            txtMusteriAdi.setText(aktif.getKullaniciAdi());
-            if (aktif.getTelefon() != null && !aktif.getTelefon().isEmpty()) {
-                txtTelefon.setText(aktif.getTelefon());
-            }
+        if (aktif != null && aktif.getTelefon() != null && !aktif.getTelefon().isEmpty()) {
+            txtTelefon.setText(aktif.getTelefon());
         }
     }
 
@@ -486,6 +486,13 @@ public class DetayController {
         }
 
         long gece = ChronoUnit.DAYS.between(giris, cikis);
+        if (gece > MAX_KONAKLAMA_GECE) {
+            lblGeceBilgi.setText("En fazla " + MAX_KONAKLAMA_GECE + " gece seçilebilir");
+            lblGeceBilgi.setStyle("-fx-text-fill: #f87171; -fx-font-size: 12px; -fx-font-weight: bold;");
+            lblToplamTutar.setText("-");
+            return;
+        }
+
         double toplam = gece * seciliOtelFiyat;
 
         lblGeceBilgi.setText(gece + " Gece Konaklama");
@@ -574,7 +581,8 @@ public class DetayController {
     private void rezervasyonOlustur() {
         hatayiTemizle();
 
-        if (context.getAktifKullanici() == null) {
+        Kullanici aktif = context.getAktifKullanici();
+        if (aktif == null) {
             misafirGirisUyarisiGoster();
             return;
         }
@@ -586,7 +594,19 @@ public class DetayController {
         LocalDate cikis = dpCikisTarihi.getValue();
 
         if (ad.isEmpty()) {
-            hataGoster("Lütfen müşteri adını giriniz.");
+            hataGoster("Lütfen müşteri adını ve soyadını giriniz.");
+            return;
+        }
+        if (ad.contains(";")) {
+            hataGoster("Müşteri adında noktalı virgül (;) karakteri kullanılamaz.");
+            return;
+        }
+        if (ad.length() < 2 || ad.length() > 60) {
+            hataGoster("Müşteri adı soyadı 2 ile 60 karakter arasında olmalıdır.");
+            return;
+        }
+        if (!ad.matches("^[\\p{L} .'-]+$") || !ad.matches(".*\\p{L}.*")) {
+            hataGoster("Müşteri adı soyadı yalnızca harf ve boşluk içermelidir.");
             return;
         }
         if (!tel.matches("05\\d{9}")) {
@@ -597,12 +617,21 @@ public class DetayController {
             hataGoster("Lütfen bugün veya ileri bir giriş tarihi seçiniz.");
             return;
         }
+        if (giris.isAfter(LocalDate.now().plusYears(1))) {
+            hataGoster("Giriş tarihi en fazla 1 yıl sonrası için seçilebilir.");
+            return;
+        }
         if (cikis == null || !cikis.isAfter(giris)) {
             hataGoster("Çıkış tarihi, giriş tarihinden en az 1 gün sonra olmalıdır.");
             return;
         }
 
         long gece = ChronoUnit.DAYS.between(giris, cikis);
+        if (gece > MAX_KONAKLAMA_GECE) {
+            hataGoster("Tek seferde en fazla " + MAX_KONAKLAMA_GECE + " gecelik rezervasyon yapılabilir.");
+            return;
+        }
+
         double toplamTutar = gece * seciliOtelFiyat;
         String tarihAraligi = giris + " → " + cikis + " (" + gece + " gece)";
 
@@ -614,7 +643,8 @@ public class DetayController {
             }
         }
 
-        Rezervasyon sonuc = otelSistemi.rezervasyonYap(seciliOtelId, ad, tel, kisi, oda, tarihAraligi);
+        Rezervasyon sonuc = otelSistemi.rezervasyonYap(
+                seciliOtelId, ad, tel, kisi, oda, tarihAraligi, aktif.getKullaniciAdi());
 
         if (sonuc != null) {
             Otel guncelOtel = otelSistemi.otelBul(seciliOtelId);

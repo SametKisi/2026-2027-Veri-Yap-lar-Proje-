@@ -15,9 +15,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.stage.Stage;
-import java.util.Locale;
 import javafx.scene.control.TextFormatter;
+import javafx.stage.Stage;
 
 public class LoginController {
 
@@ -40,11 +39,12 @@ public class LoginController {
         if (hataLabel != null) {
             hataLabel.setText("");
         }
+        // Kayıt ekranında kullanıcı adına boşluk girilmesini anlık engelle (büyük/küçük harf serbest)
         if (Eposta != null && kullaniciAdiField != null) {
             kullaniciAdiField.setTextFormatter(new TextFormatter<>(change -> {
                 String metin = change.getText();
                 if (metin != null && !metin.isEmpty()) {
-                    change.setText(metin.replace(" ", "").toLowerCase(Locale.forLanguageTag("tr")));
+                    change.setText(metin.replace(" ", ""));
                 }
                 return change;
             }));
@@ -110,7 +110,7 @@ public class LoginController {
         String sifre = sifreField.getText();
         String sifreTekrar = sifreTekrariField.getText();
 
-        if (!sifre.equals(sifreTekrar)) {
+        if (sifre == null || !sifre.equals(sifreTekrar)) {
             hataLabel.setText("Şifreler birbiriyle eşleşmiyor!");
             return;
         }

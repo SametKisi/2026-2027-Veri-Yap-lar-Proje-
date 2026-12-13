@@ -77,6 +77,12 @@ public class MainController {
     private static final double KART_RESIM_YUKSEKLIK = 165.0;
     private static final int EK_GALERI_MAX = 3;
 
+    // Gerçekçi Alan Sınırları
+    private static final double MIN_OTEL_FIYAT = 100.0;
+    private static final double MAX_OTEL_FIYAT = 250000.0;
+    private static final int MAX_BOS_ODA = 500;
+    private static final int MAX_YORUM_SAYISI = 100000;
+
     private final SistemContext context = SistemContext.getInstance();
     private final OtelSistemi otelSistemi = context.getOtelSistemi();
 
@@ -269,6 +275,7 @@ public class MainController {
             File[] dosyalar = {
                 new File("frontend/src/assets/arkaplan.jpg"),
                 new File("frontend/src/assets/arkaplan.png"),
+                new File("frontend/src/assets/arkaplan.jpeg"),
                 new File("gorseller/arkaplan.jpg"),
                 new File("gorseller/arkaplan.png")
             };
@@ -453,8 +460,8 @@ public class MainController {
 
     @FXML
     private void bstAralikVurgula() {
-        String minStr = (txtBstMin.getText() == null) ? "" : txtBstMin.getText().trim();
-        String maxStr = (txtBstMax.getText() == null) ? "" : txtBstMax.getText().trim();
+        String minStr = (txtBstMin.getText() == null) ? "" : txtBstMin.getText().trim().replace(",", ".");
+        String maxStr = (txtBstMax.getText() == null) ? "" : txtBstMax.getText().trim().replace(",", ".");
         if (minStr.isEmpty() && maxStr.isEmpty()) {
             bstVurguMin = null;
             bstVurguMax = null;
@@ -464,7 +471,7 @@ public class MainController {
         try {
             double min = minStr.isEmpty() ? 0.0 : Double.parseDouble(minStr);
             double max = maxStr.isEmpty() ? Double.MAX_VALUE : Double.parseDouble(maxStr);
-            if (min < 0 || max < 0 || min > max) {
+            if (!Double.isFinite(min) || !Double.isFinite(max) || min < 0 || max < 0 || min > max) {
                 lblBstSeciliBaslik.setText("Geçersiz fiyat aralığı!");
                 lblBstSeciliDetay.setText("Minimum fiyat 0'dan küçük ve maksimum fiyattan büyük olamaz.");
                 return;
@@ -1181,8 +1188,8 @@ public class MainController {
         }
 
         String aranan = (txtSehir.getText() == null) ? "" : txtSehir.getText().trim();
-        String minStr = (txtMinFiyat.getText() == null) ? "" : txtMinFiyat.getText().trim();
-        String maxStr = (txtMaxFiyat.getText() == null) ? "" : txtMaxFiyat.getText().trim();
+        String minStr = (txtMinFiyat.getText() == null) ? "" : txtMinFiyat.getText().trim().replace(",", ".");
+        String maxStr = (txtMaxFiyat.getText() == null) ? "" : txtMaxFiyat.getText().trim().replace(",", ".");
         String siralama = (cmbSiralama.getValue() == null) ? SIRA_VARSAYILAN : cmbSiralama.getValue();
 
         boolean fiyatAraligiVar = !minStr.isEmpty() || !maxStr.isEmpty();
@@ -1193,6 +1200,11 @@ public class MainController {
             try {
                 if (!minStr.isEmpty()) minFiyat = Double.parseDouble(minStr);
                 if (!maxStr.isEmpty()) maxFiyat = Double.parseDouble(maxStr);
+                if (!Double.isFinite(minFiyat) || !Double.isFinite(maxFiyat)) {
+                    lblSonucBilgi.setStyle("-fx-text-fill: #f87171; -fx-font-size: 13px; -fx-font-weight: bold;");
+                    lblSonucBilgi.setText("Lütfen Min / Max fiyat alanlarına geçerli sayı giriniz.");
+                    return;
+                }
                 if (minFiyat < 0 || maxFiyat < 0) {
                     lblSonucBilgi.setStyle("-fx-text-fill: #f87171; -fx-font-size: 13px; -fx-font-weight: bold;");
                     lblSonucBilgi.setText("Fiyat değerleri negatif olamaz!");
@@ -1774,7 +1786,6 @@ public class MainController {
                 hedefKlasor.mkdirs();
             }
 
-            // Önce tüm seçili dosyaları belleğe al (yeniden sıralama/isim çakışmasında veri kaybı olmasın)
             byte[][] icerikler = new byte[EK_GALERI_MAX][];
             String[] uzantilar = new String[EK_GALERI_MAX];
             int adet = 0;
@@ -1972,6 +1983,26 @@ public class MainController {
         if (ilce.isEmpty()) {
             ilce = "Merkez";
         }
+        if (ad.length() < 2 || ad.length() > 80) {
+            lblOtelEkleHata.setText("Otel adı 2 ile 80 karakter arasında olmalıdır!");
+            return;
+        }
+        if (sehir.length() < 2 || sehir.length() > 40 || sehir.matches(".*\\d.*")) {
+            lblOtelEkleHata.setText("Şehir adı 2-40 karakter olmalı ve rakam içermemelidir!");
+            return;
+        }
+        if (ilce.length() < 2 || ilce.length() > 40 || ilce.matches(".*\\d.*")) {
+            lblOtelEkleHata.setText("İlçe adı 2-40 karakter olmalı ve rakam içermemelidir!");
+            return;
+        }
+        if (ozellikler.length() > 250) {
+            lblOtelEkleHata.setText("Özellikler alanı en fazla 250 karakter olabilir!");
+            return;
+        }
+        if (aciklama.length() > 500) {
+            lblOtelEkleHata.setText("Açıklama alanı en fazla 500 karakter olabilir!");
+            return;
+        }
 
         try {
             double fiyat = Double.parseDouble(fiyatStr);
@@ -1979,20 +2010,20 @@ public class MainController {
             double puan = puanStr.isEmpty() ? 8.0 : Double.parseDouble(puanStr);
             int yorumSayisi = yorumStr.isEmpty() ? 0 : Integer.parseInt(yorumStr);
 
-            if (fiyat <= 0) {
-                lblOtelEkleHata.setText("Gecelik fiyat 0'dan büyük olmalıdır!");
+            if (!Double.isFinite(fiyat) || fiyat < MIN_OTEL_FIYAT || fiyat > MAX_OTEL_FIYAT) {
+                lblOtelEkleHata.setText("Gecelik fiyat 100 ₺ ile 250.000 ₺ arasında olmalıdır!");
                 return;
             }
-            if (odaSayisi < 0) {
-                lblOtelEkleHata.setText("Boş oda sayısı negatif olamaz!");
+            if (odaSayisi < 0 || odaSayisi > MAX_BOS_ODA) {
+                lblOtelEkleHata.setText("Boş oda sayısı 0 ile " + MAX_BOS_ODA + " arasında olmalıdır!");
                 return;
             }
-            if (puan < 0.0 || puan > 10.0) {
+            if (!Double.isFinite(puan) || puan < 0.0 || puan > 10.0) {
                 lblOtelEkleHata.setText("Müşteri puanı 0.0 ile 10.0 arasında olmalıdır!");
                 return;
             }
-            if (yorumSayisi < 0) {
-                lblOtelEkleHata.setText("Yorum sayısı negatif olamaz!");
+            if (yorumSayisi < 0 || yorumSayisi > MAX_YORUM_SAYISI) {
+                lblOtelEkleHata.setText("Yorum sayısı 0 ile 100.000 arasında olmalıdır!");
                 return;
             }
 

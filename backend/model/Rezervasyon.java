@@ -9,9 +9,17 @@ public class Rezervasyon extends TemelKayit {
     private String oda;
     private String girisTarihi;
     private String durum;
+    private String kullaniciAdi;
 
+    // Mevcut testler ve eski çağrılarla uyumluluk için 8 parametreli kurucu.
     public Rezervasyon(int id, int otelId, String musteriAdi, String telefon,
             int kisiSayisi, String oda, String girisTarihi, String durum) {
+        this(id, otelId, musteriAdi, telefon, kisiSayisi, oda, girisTarihi, durum, "");
+    }
+
+    // Rezervasyonu oluşturan kullanıcı hesabını da saklayan 9 parametreli kurucu.
+    public Rezervasyon(int id, int otelId, String musteriAdi, String telefon,
+            int kisiSayisi, String oda, String girisTarihi, String durum, String kullaniciAdi) {
         super(id);
         this.otelId = otelId;
         this.musteriAdi = musteriAdi;
@@ -20,6 +28,7 @@ public class Rezervasyon extends TemelKayit {
         this.oda = oda;
         this.girisTarihi = girisTarihi;
         this.durum = durum;
+        this.kullaniciAdi = (kullaniciAdi == null) ? "" : kullaniciAdi.trim();
     }
 
     public int getOtelId() {
@@ -50,6 +59,10 @@ public class Rezervasyon extends TemelKayit {
         return durum;
     }
 
+    public String getKullaniciAdi() {
+        return kullaniciAdi;
+    }
+
     public void setDurum(String durum) {
         this.durum = durum;
     }
@@ -60,7 +73,7 @@ public class Rezervasyon extends TemelKayit {
         }
 
         String[] parcalar = satir.split(";", -1);
-        if (parcalar.length != 8) {
+        if (parcalar.length != 8 && parcalar.length != 9) {
             throw new IllegalArgumentException("Gecersiz rezervasyon kaydi");
         }
 
@@ -72,18 +85,19 @@ public class Rezervasyon extends TemelKayit {
         String oda = parcalar[5].trim();
         String girisTarihi = parcalar[6].trim();
         String durum = parcalar[7].trim();
+        String kullaniciAdi = (parcalar.length == 9) ? parcalar[8].trim() : "";
 
         if (id <= 0 || otelId <= 0 || musteriAdi.isEmpty() || kisiSayisi <= 0 || durum.isEmpty()) {
             throw new IllegalArgumentException("Gecersiz rezervasyon bilgileri");
         }
 
-        return new Rezervasyon(id, otelId, musteriAdi, telefon, kisiSayisi, oda, girisTarihi, durum);
+        return new Rezervasyon(id, otelId, musteriAdi, telefon, kisiSayisi, oda, girisTarihi, durum, kullaniciAdi);
     }
 
     @Override
     public String dosyaSatiriCevir() {
         return getId() + ";" + otelId + ";" + musteriAdi + ";" + telefon + ";"
-                + kisiSayisi + ";" + oda + ";" + girisTarihi + ";" + durum;
+                + kisiSayisi + ";" + oda + ";" + girisTarihi + ";" + durum + ";" + kullaniciAdi;
     }
 
     @Override

@@ -140,8 +140,10 @@ public class BackendTest {
     private static void dogrulamaVeOtpTestleri() {
         baslik("4. Dogrulama (Kurallar) & DogrulamaKodu (OTP)");
 
-        kontrolEt("Kullanıcı adı kuralları doğru çalışıyor",
+        kontrolEt("Kullanıcı adı kuralları (büyük/küçük harf serbest, boşluk ve özel karakter yasak) doğru çalışıyor",
                 Dogrulama.kullaniciAdiKontrol("samet_01") == null
+                        && Dogrulama.kullaniciAdiKontrol("Samet_01") == null
+                        && Dogrulama.kullaniciAdiKontrol("samet 01") != null
                         && Dogrulama.kullaniciAdiKontrol("1samet") != null
                         && Dogrulama.kullaniciAdiKontrol("abc") != null
                         && Dogrulama.kullaniciAdiKontrol("samet!1") != null);
@@ -170,6 +172,12 @@ public class BackendTest {
                         && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 3, 6, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
                         && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 3, 5, 10.5, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
                         && Dogrulama.otelBilgiKontrol("Test;1", "Antalya", "Kemer", 2500, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null);
+
+        kontrolEt("Otel üst/alt sınırları (oda <= 500, fiyat 100-250.000, şehirde rakam yok) çalışıyor",
+                Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 2500, 1000000, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
+                        && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 50, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
+                        && Dogrulama.otelBilgiKontrol("Test", "Antalya", "Kemer", 300000, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null
+                        && Dogrulama.otelBilgiKontrol("Test", "Antalya34", "Kemer", 2500, 3, 5, 9.2, 120, "Otel", "Wi-Fi", "Güzel", "otel_1.jpg") != null);
 
         DogrulamaKodu otp = new DogrulamaKodu();
         String kod = otp.yeniKodUret();
@@ -214,10 +222,11 @@ public class BackendTest {
 
         Kullanici musteri = ks.kayitOl("samet", "12345");
         kontrolEt("Yeni müşteri kaydı başarılı", musteri != null && !musteri.adminMi());
-        kontrolEt("Aynı kullanıcı adıyla ikinci kayıt engellendi", ks.kayitOl("samet", "99999") == null);
+        kontrolEt("Aynı kullanıcı adıyla ikinci kayıt (büyük/küçük harf dahil) engellendi",
+                ks.kayitOl("samet", "99999") == null && ks.kayitOl("SAMET", "99999") == null);
         kontrolEt("Hatalı şifre reddedildi", ks.girisYap("samet", "yanlis") == null);
-        kontrolEt("Doğru giriş sonrası aktif kullanıcı atandı",
-                ks.girisYap("samet", "12345") != null && ks.getAktifKullanici().getKullaniciAdi().equals("samet"));
+        kontrolEt("Doğru giriş (harf büyüklüğünden bağımsız) sonrası aktif kullanıcı atandı",
+                ks.girisYap("SAMET", "12345") != null && ks.getAktifKullanici().getKullaniciAdi().equals("samet"));
 
         ks.cikisYap();
         kontrolEt("Çıkış işlemi aktif kullanıcıyı temizledi", ks.getAktifKullanici() == null);
@@ -227,9 +236,9 @@ public class BackendTest {
                 ks.kayitKoduOlustur("ahmet_01", "1Ahmet23", "ahmet@test.com", "05559876543") == null
                         && ks.getSonHataMesaji() != null);
 
-        String otpKodu = ks.kayitKoduOlustur("ahmet_01", "Ahmet123", "ahmet@test.com", "05559876543");
-        kontrolEt("Geçerli bilgilerle kod üretildi, onay öncesi kullanıcı kaydedilmedi",
-                otpKodu != null && ks.bekleyenKayitVarMi() && ks.girisYap("ahmet_01", "Ahmet123") == null);
+        String otpKodu = ks.kayitKoduOlustur("Ahmet_01", "Ahmet123", "ahmet@test.com", "05559876543");
+        kontrolEt("Büyük harfli kullanıcı adıyla kod üretildi, onay öncesi kullanıcı kaydedilmedi",
+                otpKodu != null && ks.bekleyenKayitVarMi() && ks.girisYap("Ahmet_01", "Ahmet123") == null);
 
         String yanlisKod = otpKodu.equals("123456") ? "654321" : "123456";
         String hata = ks.kayitKoduDogrulaVeTamamla(yanlisKod);
@@ -241,10 +250,11 @@ public class BackendTest {
         kontrolEt("Doğru kodla kayıt tamamlandı ve e-posta ile giriş başarılı",
                 sonuc == null && !ks.bekleyenKayitVarMi()
                         && epostaIleGiris != null
-                        && epostaIleGiris.getKullaniciAdi().equals("ahmet_01"));
+                        && epostaIleGiris.getKullaniciAdi().equals("Ahmet_01"));
 
-        kontrolEt("Aynı e-posta veya telefonla ikinci kayıt engellendi",
-                ks.kayitKoduOlustur("mehmet_02", "Mehmet123", "ahmet@test.com", "05551112233") == null
+        kontrolEt("Aynı kullanıcı adı (küçük harfle), e-posta veya telefonla ikinci kayıt engellendi",
+                ks.kayitKoduOlustur("ahmet_01", "Mehmet123", "farkli@test.com", "05551112244") == null
+                        && ks.kayitKoduOlustur("mehmet_02", "Mehmet123", "ahmet@test.com", "05551112233") == null
                         && ks.kayitKoduOlustur("mehmet_02", "Mehmet123", "mehmet@test.com", "05559876543") == null);
 
         KullaniciSistemi yeniKs = new KullaniciSistemi();

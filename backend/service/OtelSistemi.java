@@ -248,8 +248,15 @@ public class OtelSistemi {
 
     // ==================== REZERVASYON & KUYRUK (FIFO) ====================
 
+    // Eski 6 parametreli çağrılar ve testlerle uyumluluk için.
     public Rezervasyon rezervasyonYap(int otelId, String musteriAdi, String telefon,
             int kisiSayisi, String oda, String girisTarihi) {
+        return rezervasyonYap(otelId, musteriAdi, telefon, kisiSayisi, oda, girisTarihi, "");
+    }
+
+    // Müşteri ad soyadını ve işlemi yapan hesabın kullanıcı adını ayrı saklar.
+    public Rezervasyon rezervasyonYap(int otelId, String musteriAdi, String telefon,
+            int kisiSayisi, String oda, String girisTarihi, String kullaniciAdi) {
         Otel otel = liste.bul(otelId);
         if (otel == null || musteriAdi == null || musteriAdi.trim().isEmpty() || kisiSayisi <= 0) {
             return null;
@@ -259,8 +266,9 @@ public class OtelSistemi {
         String temizTel = (telefon == null) ? "" : telefon.trim();
         String temizOda = (oda == null || oda.trim().isEmpty()) ? "Standart" : oda.trim();
         String temizTarih = (girisTarihi == null) ? "" : girisTarihi.trim();
+        String temizKullanici = (kullaniciAdi == null) ? "" : kullaniciAdi.trim();
 
-        if (noktaliVirgulVarMi(temizAd, temizTel, temizOda, temizTarih)) {
+        if (noktaliVirgulVarMi(temizAd, temizTel, temizOda, temizTarih, temizKullanici)) {
             return null;
         }
 
@@ -269,10 +277,12 @@ public class OtelSistemi {
 
         if (otel.bosOdaVarMi()) {
             otel.odaAzalt();
-            yeni = new Rezervasyon(sonRezervasyonId, otelId, temizAd, temizTel, kisiSayisi, temizOda, temizTarih, "ONAYLANDI");
+            yeni = new Rezervasyon(sonRezervasyonId, otelId, temizAd, temizTel,
+                    kisiSayisi, temizOda, temizTarih, "ONAYLANDI", temizKullanici);
             onayliRezervasyonlar.ekle(yeni);
         } else {
-            yeni = new Rezervasyon(sonRezervasyonId, otelId, temizAd, temizTel, kisiSayisi, temizOda, temizTarih, "SIRADA");
+            yeni = new Rezervasyon(sonRezervasyonId, otelId, temizAd, temizTel,
+                    kisiSayisi, temizOda, temizTarih, "SIRADA", temizKullanici);
             beklemeKuyrugu.ekle(yeni);
         }
 
@@ -346,17 +356,27 @@ public class OtelSistemi {
         return hepsi;
     }
 
-    public Rezervasyon[] kullaniciRezervasyonlariniGetir(String musteriAdi) {
-        if (musteriAdi == null || musteriAdi.trim().isEmpty()) {
+    private boolean rezervasyonKullaniciyaAitMi(Rezervasyon r, String arananKullanici) {
+        if (r == null) return false;
+        String hesap = r.getKullaniciAdi();
+        if (hesap != null && !hesap.isEmpty()) {
+            return hesap.equalsIgnoreCase(arananKullanici);
+        }
+        // Eski 8 sütunlu kayıtlarda kullanıcı adı boş olacağından müşteri adına göre eşleştir.
+        return r.getMusteriAdi().equalsIgnoreCase(arananKullanici);
+    }
+
+    public Rezervasyon[] kullaniciRezervasyonlariniGetir(String kullaniciAdi) {
+        if (kullaniciAdi == null || kullaniciAdi.trim().isEmpty()) {
             return new Rezervasyon[0];
         }
 
-        String aranan = musteriAdi.trim();
+        String aranan = kullaniciAdi.trim();
         Rezervasyon[] hepsi = tumRezervasyonlariGetir();
         int sayac = 0;
 
         for (Rezervasyon r : hepsi) {
-            if (r.getMusteriAdi().equalsIgnoreCase(aranan)) {
+            if (rezervasyonKullaniciyaAitMi(r, aranan)) {
                 sayac++;
             }
         }
@@ -364,7 +384,7 @@ public class OtelSistemi {
         Rezervasyon[] sonuc = new Rezervasyon[sayac];
         int i = 0;
         for (Rezervasyon r : hepsi) {
-            if (r.getMusteriAdi().equalsIgnoreCase(aranan)) {
+            if (rezervasyonKullaniciyaAitMi(r, aranan)) {
                 sonuc[i++] = r;
             }
         }

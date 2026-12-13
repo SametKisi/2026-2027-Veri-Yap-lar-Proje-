@@ -2,6 +2,11 @@ package backend.service;
 
 public class Dogrulama {
 
+    public static final double MIN_OTEL_FIYAT = 100.0;
+    public static final double MAX_OTEL_FIYAT = 250000.0;
+    public static final int MAX_BOS_ODA = 500;
+    public static final int MAX_YORUM_SAYISI = 100000;
+
     private Dogrulama() {
         // Yardımcı (utility) sınıf olduğu için dışarıdan nesne üretilmesini engeller.
     }
@@ -10,14 +15,14 @@ public class Dogrulama {
         if (kullaniciAdi == null || kullaniciAdi.trim().isEmpty()) {
             return "Kullanıcı adı boş bırakılamaz.";
         }
-        if (!kullaniciAdi.equals(kullaniciAdi.trim())) {
-            return "Kullanıcı adı başında veya sonunda boşluk içeremez.";
+        if (kullaniciAdi.contains(" ")) {
+            return "Kullanıcı adı boşluk içeremez.";
         }
         if (kullaniciAdi.length() < 4 || kullaniciAdi.length() > 20) {
             return "Kullanıcı adı 4 ile 20 karakter arasında olmalıdır.";
         }
-        if (!Character.isLowerCase(kullaniciAdi.charAt(0))) {
-            return "Kullanıcı adı küçük harf ile başlamalıdır.";
+        if (!Character.isLetter(kullaniciAdi.charAt(0))) {
+            return "Kullanıcı adı harf ile başlamalıdır.";
         }
         if (kullaniciAdi.endsWith(".") || kullaniciAdi.contains("..")) {
             return "Kullanıcı adı nokta (.) ile bitemez ve art arda nokta içeremez.";
@@ -25,11 +30,8 @@ public class Dogrulama {
 
         for (int i = 0; i < kullaniciAdi.length(); i++) {
             char c = kullaniciAdi.charAt(i);
-            if (Character.isUpperCase(c)) {
-                return "Kullanıcı adı büyük harf içeremez.";
-            }
-            if (!(Character.isLowerCase(c) || Character.isDigit(c) || c == '_' || c == '.')) {
-                return "Kullanıcı adı yalnızca küçük harf, rakam, nokta (.) ve alt çizgi (_) içerebilir.";
+            if (!(Character.isLetterOrDigit(c) || c == '_' || c == '.')) {
+                return "Kullanıcı adı yalnızca harf, rakam, nokta (.) ve alt çizgi (_) içerebilir.";
             }
         }
         return null;
@@ -122,11 +124,32 @@ public class Dogrulama {
         if (noktaliVirgulIceriyorMu(ad, sehir, ilce, konaklamaTuru, ozellikler, aciklama, gorsel)) {
             return "Otel bilgilerinde noktalı virgül (;) karakteri kullanılamaz.";
         }
-        if (!Double.isFinite(fiyat) || fiyat <= 0) {
-            return "Gecelik fiyat 0'dan büyük olmalıdır.";
+
+        String temizAd = ad.trim();
+        String temizSehir = sehir.trim();
+        if (temizAd.length() < 2 || temizAd.length() > 80) {
+            return "Otel adı 2 ile 80 karakter arasında olmalıdır.";
         }
-        if (bosOdaSayisi < 0) {
-            return "Boş oda sayısı negatif olamaz.";
+        if (temizSehir.length() < 2 || temizSehir.length() > 40 || temizSehir.matches(".*\\d.*")) {
+            return "Şehir adı 2 ile 40 karakter arasında olmalı ve rakam içermemelidir.";
+        }
+        if (ilce != null && !ilce.trim().isEmpty()) {
+            String temizIlce = ilce.trim();
+            if (temizIlce.length() < 2 || temizIlce.length() > 40 || temizIlce.matches(".*\\d.*")) {
+                return "İlçe adı 2 ile 40 karakter arasında olmalı ve rakam içermemelidir.";
+            }
+        }
+        if (ozellikler != null && ozellikler.trim().length() > 250) {
+            return "Özellikler alanı en fazla 250 karakter olabilir.";
+        }
+        if (aciklama != null && aciklama.trim().length() > 500) {
+            return "Açıklama alanı en fazla 500 karakter olabilir.";
+        }
+        if (!Double.isFinite(fiyat) || fiyat < MIN_OTEL_FIYAT || fiyat > MAX_OTEL_FIYAT) {
+            return "Gecelik fiyat 100 ₺ ile 250.000 ₺ arasında olmalıdır.";
+        }
+        if (bosOdaSayisi < 0 || bosOdaSayisi > MAX_BOS_ODA) {
+            return "Boş oda sayısı 0 ile " + MAX_BOS_ODA + " arasında olmalıdır.";
         }
         if (yildiz < 1 || yildiz > 5) {
             return "Yıldız sayısı 1 ile 5 arasında olmalıdır.";
@@ -134,8 +157,8 @@ public class Dogrulama {
         if (!Double.isFinite(puan) || puan < 0.0 || puan > 10.0) {
             return "Müşteri puanı 0.0 ile 10.0 arasında olmalıdır.";
         }
-        if (yorumSayisi < 0) {
-            return "Yorum sayısı negatif olamaz.";
+        if (yorumSayisi < 0 || yorumSayisi > MAX_YORUM_SAYISI) {
+            return "Yorum sayısı 0 ile " + MAX_YORUM_SAYISI + " arasında olmalıdır.";
         }
         return null;
     }
