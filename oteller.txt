@@ -1,11 +1,11 @@
-1;Blue Istanbul Hotel;İstanbul;Fatih;1107.0;0;3;7.6;3518;Otel;false;Wi-Fi,Klima,Kahvaltı;Fatih, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Klima, Kahvaltı.;otel_1.jpg
+1;Blue Istanbul Hotel;İstanbul;Fatih;1107.0;0;3;7.6;3518;Otel;false;Wi-Fi,Klima,Kahvaltı;Fatih, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Klima, Kahvaltı.;BIa.jpg
 2;Recital Park Hotel;İstanbul;Fatih;2584.0;1;4;9.0;1247;Butik Otel;true;Wi-Fi,Kahvaltı,Teras;Fatih, İstanbul bölgesinde butik otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Kahvaltı, Teras.;otel_2.jpg
-3;Park Inn by Radisson Istanbul Ataturk Airport;İstanbul;Küçükçekmece;3042.0;5;5;8.0;3630;Otel;true;Wi-Fi,Otopark,Spa,Fitness;Küçükçekmece, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Otopark, Spa, Fitness.;otel_3.jpg
+3;Park Inn by Radisson Istanbul Ataturk Airport;İstanbul;Küçükçekmece;3042.0;4;5;8.0;3630;Otel;true;Wi-Fi,Otopark,Spa,Fitness;Küçükçekmece, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Otopark, Spa, Fitness.;otel_3.jpg
 4;Cityloft 147;İstanbul;Ataşehir;5061.0;8;4;9.1;936;Otel;false;Wi-Fi,Klima,Fitness;Ataşehir, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Klima, Fitness.;otel_4.jpg
 5;Hagia Sofia Mansions Istanbul;İstanbul;Fatih;14819.0;12;5;9.4;3910;Otel;true;Wi-Fi,Spa,Restoran,Kahvaltı;Fatih, İstanbul bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Spa, Restoran, Kahvaltı.;otel_5.jpg
 6;Woo Town Suites;Antalya;Muratpaşa;1166.0;0;3;7.5;951;Otel;true;Wi-Fi,Klima,Teras;Muratpaşa, Antalya bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Klima, Teras.;otel_6.jpg
 7;Elysium Green Suites;Antalya;Muratpaşa;1461.0;1;4;8.0;4060;Otel;false;Wi-Fi,Havuz,Spa,Otopark;Muratpaşa, Antalya bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Spa, Otopark.;otel_7.jpg
-8;Pearly Hotel;Antalya;Konyaaltı;2665.0;5;3;8.4;3421;Otel;true;Wi-Fi,Spa,Sauna,Türk hamamı,Restoran,Otopark,Plaj;Konyaaltı sahiline yakın, spa ve restoran olanakları sunan üç yıldızlı otel.;otel_8.jpg
+8;Pearly Hotel;Antalya;Konyaaltı;2665.0;4;3;8.4;3421;Otel;true;Wi-Fi,Spa,Sauna,Türk hamamı,Restoran,Otopark,Plaj;Konyaaltı sahiline yakın, spa ve restoran olanakları sunan üç yıldızlı otel.;otel_8.jpg
 9;Akra Antalya;Antalya;Muratpaşa;6168.0;8;5;9.3;19034;Otel;true;Wi-Fi,Havuz,Spa,Fitness,Restoran;Muratpaşa, Antalya bölgesinde otel tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Spa, Fitness, Restoran.;otel_9.jpg
 10;Concorde De Luxe Resort;Antalya;Aksu;9054.0;11;5;9.5;34574;Tatil Köyü;false;Wi-Fi,Havuz,Plaj,Spa,Restoran;Aksu, Antalya bölgesinde tatil köyü tipi konaklama seçeneği. Öne çıkan örnek olanaklar: Wi-Fi, Havuz, Plaj, Spa, Restoran.;otel_10.jpg
 11;Anatolia Luxury Hotel;Ankara;Çankaya;1845.0;0;3;8.8;2547;Otel;true;Wi-Fi,Klima,Otopark,Teras,24 saat resepsiyon;Kızılay çevresinde toplu taşımaya yakın şehir oteli.;otel_11.jpg
@@ -49,3 +49,5 @@
 49;Kaşkaloğlu Otel;Malatya;Battalgazi;2250.0;7;3;8.1;390;Otel;true;Wi-Fi,Kahvaltı,Otopark,Klima;Malatya merkezine yakın konumuyla ulaşım kolaylığı sağlayan, sade ve rahat odalarıyla öne çıkan şehir oteli.;otel_49.jpg
 50;İzala Hotel;Mardin;Artuklu;4400.0;3;4;9.3;865;Butik Otel;true;Wi-Fi,Kahvaltı,Teras,Restoran,Klima;Mardin Artuklu bölgesinde Mezopotamya ovasına bakan tarihi taş mimarisi ve panoramik terasıyla öne çıkan butik otel.;otel_50.jpg
 51;Sanitas Otel;Nevşehir;Merkez;899.0;15;3;7.9;397;Otel;true;Wi-Fi,Klima,Kahvaltı;Best hotel of Nevşehir;sanitas.jpg
+52;Grand Milenyum HOTEL;Konya;Merkez;5500.0;10;5;8.5;1000000;Otel;true;Wi-Fi,Klima,Kahvaltı,milli takım burda kaldı;çıkın  çıkın gelin abbe;images.jpg
+53;Vuni Palace Hotel;Kıbrıs;Girne;5400.0;460;5;8.5;999;Otel;true;Wi-Fi,Klima,Kahvaltı,SPA,Kapalı Havuz;Türk Öğrencilere %15 indirim;538734831.jpg

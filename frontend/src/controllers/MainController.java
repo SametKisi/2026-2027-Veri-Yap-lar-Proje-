@@ -2027,6 +2027,16 @@ public class MainController {
                 return;
             }
 
+            if (ayniOtelVarMi(ad, sehir, ilce, duzenlenenOtelId)) {
+                lblOtelEkleHata.setText("Bu isimde, şehirde ve ilçede bir otel zaten kayıtlı!");
+                Alert uyari = new Alert(Alert.AlertType.WARNING);
+                uyari.setTitle("Mükerrer Otel Kaydı Engellendi");
+                uyari.setHeaderText("Bu otel sistemde zaten kayıtlı!");
+                uyari.setContentText("\"" + ad + "\" (" + sehir + ", " + ilce + ") için mevcut bir kayıt bulunuyor.\nLütfen farklı bir otel adı veya konum giriniz.");
+                uyari.showAndWait();
+                return;
+            }
+
             boolean guncellemeMi = (duzenlenenOtelId != null);
             Integer hedefOtelId = duzenlenenOtelId;
             boolean basarili;
@@ -2064,6 +2074,30 @@ public class MainController {
         } catch (NumberFormatException e) {
             lblOtelEkleHata.setText("Fiyat, oda sayısı, puan ve yorum alanlarına geçerli sayı giriniz!");
         }
+    }
+
+    private boolean ayniOtelVarMi(String ad, String sehir, String ilce, Integer haricOtelId) {
+        Otel[] mevcutlar = otelSistemi.otelleriGetir();
+        if (mevcutlar == null) return false;
+        Locale tr = Locale.forLanguageTag("tr");
+        String hedefAd = ad.trim().toLowerCase(tr);
+        String hedefSehir = sehir.trim().toLowerCase(tr);
+        String hedefIlce = ilce.trim().toLowerCase(tr);
+
+        for (Otel o : mevcutlar) {
+            if (o == null) continue;
+            if (haricOtelId != null && o.getId() == haricOtelId) continue;
+
+            String oAd = (o.getAd() == null) ? "" : o.getAd().trim().toLowerCase(tr);
+            String oSehir = (o.getSehir() == null) ? "" : o.getSehir().trim().toLowerCase(tr);
+            String oIlce = (o.getIlce() == null || o.getIlce().trim().isEmpty())
+                    ? "merkez" : o.getIlce().trim().toLowerCase(tr);
+
+            if (oAd.equals(hedefAd) && oSehir.equals(hedefSehir) && oIlce.equals(hedefIlce)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isDescendant(Parent parent, Node node) {
